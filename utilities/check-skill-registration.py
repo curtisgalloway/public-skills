@@ -9,7 +9,7 @@ plugin README and plugin.json but absent from the root README table.
 
 This walks the skills that actually exist and asserts each one appears in:
 
-  * the Themes table in README.md (the row for its plugin)
+  * the Plugins table in README.md (the row for its plugin)
   * plugins/<theme>/README.md
 
 and that each plugin directory has an entry in .claude-plugin/marketplace.json
@@ -49,7 +49,7 @@ def discover_skills() -> dict[str, list[str]]:
 
 
 def root_table_cell(plugin: str) -> str | None:
-    """The Skills column of the Themes-table row for `plugin`, or None."""
+    """The Skills column of the Plugins-table row for `plugin`, or None."""
     for line in ROOT_README.read_text().splitlines():
         if not line.startswith("|"):
             continue
@@ -153,13 +153,13 @@ def main() -> int:
         cell = root_table_cell(plugin)
         readme = plugin_readme_text(plugin)
         if cell is None:
-            failures.append(f"{plugin}: no row in the README.md Themes table")
+            failures.append(f"{plugin}: no row in the README.md Plugins table")
         if readme is None:
             failures.append(f"{plugin}: no plugins/{plugin}/README.md")
         for name in names:
             where = f"{plugin}/{name}"
             if cell is not None and not skill_is_registered(name, cell):
-                failures.append(f"{where}: missing from the README.md Themes table")
+                failures.append(f"{where}: missing from the README.md Plugins table")
             if readme is not None and not skill_is_registered(name, readme):
                 failures.append(f"{where}: missing from plugins/{plugin}/README.md")
 

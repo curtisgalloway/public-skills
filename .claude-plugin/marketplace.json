@@ -5,7 +5,7 @@
     "url": "https://github.com/curtisgalloway"
   },
   "metadata": {
-    "description": "General-purpose agent skills, packaged by theme: hardware-lab (USB analysis and bench instruments), agent-workflow (session learning, handoffs, loop safety, design partnership), dev-tools (Jujutsu, dependency scoring, CLI conventions). The everything plugin bundles all three."
+    "description": "General-purpose agent skills, packaged by theme: hardware-lab (USB analysis and bench instruments), agent-workflow (session learning, handoffs, loop safety, design partnership), dev-tools (Jujutsu, dependency scoring, CLI conventions, adversarial review, release train). The everything plugin bundles all three."
   },
   "plugins": [
     {
@@ -21,7 +21,7 @@
     {
       "name": "dev-tools",
       "source": "./plugins/dev-tools",
-      "description": "Engineering utilities: Jujutsu (jj) in place of git, evidence-based dependency scoring (dep-quality), conventions for CLIs that agents drive (cli-conventions), a seven-arm adversarial code review with a referee (review-swarm), and a release train that installs and smoke-tests every distribution channel before tagging (release-train)."
+      "description": "Engineering utilities: Jujutsu (jj) in place of git, evidence-based dependency scoring (dep-quality), conventions for CLIs that agents drive (cli-conventions), an adversarial code review of one to seven reviewers, sized to the diff, with a referee (review-swarm), and a release train that installs and smoke-tests every distribution channel before tagging (release-train)."
     },
     {
       "name": "everything",
