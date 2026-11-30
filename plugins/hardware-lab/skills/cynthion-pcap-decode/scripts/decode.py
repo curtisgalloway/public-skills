@@ -803,7 +803,7 @@ def main():
     p.add_argument("--time-range", metavar="START,END",
                    help="Keep only transfers within this time range (seconds from start)")
     p.add_argument("--phase", choices=["enumeration"],
-                   help="enumeration: only SET_ADDRESS and GET_DESCRIPTOR on EP0")
+                   help="enumeration: only SET_ADDRESS, GET_DESCRIPTOR and SET_CONFIGURATION on EP0")
     p.add_argument("--format", choices=list(FORMATTERS), default="json",
                    help="Output format (default: json)")
     p.add_argument("--native", action="store_true",

@@ -163,7 +163,7 @@ python3 scripts/gen_replay.py hypothesis.json idle.json -o replay.py
 ```
 
 The generated script (`replay.py`):
-- Opens the device by VID/PID using `libusb1` (pyusb fallback if not installed)
+- Opens the device by VID/PID using `libusb1` (the pyusb path is a stub that exits; install libusb1)
 - Claims interface 0
 - Replays the enumeration control transfers
 - Replays the observed bulk/interrupt transactions (up to `--max-bulk`, default 20)
@@ -271,7 +271,7 @@ The v2 → v3 Facedancer API changed significantly. Always check current docs:
 - https://github.com/greatscottgadgets/facedancer/blob/main/examples/template.py
 
 **Facedancer 3.x is Linux-only.**
-macOS has limited and unreliable support; Windows is unsupported. The clone
+Device emulation does not work on macOS or Windows. The clone
 generator always emits this caveat in the output file header.
 
 **`BACKEND=cynthion` must be set at runtime, not in the script.**

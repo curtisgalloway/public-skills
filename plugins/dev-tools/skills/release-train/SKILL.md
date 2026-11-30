@@ -196,8 +196,8 @@ through `RELEASE-TRAIN.local.md`; a role with no reachable host makes its arms S
 
 ### Step 1: version and release branch
 
-Latest tag; commits since it; classify each subject. Conventional prefixes first (`feat` or a
-breaking marker → minor, or major once the project is past 1.0; `fix`/`perf` → patch;
+Latest tag; commits since it; classify each subject. Conventional prefixes first (`feat` → minor;
+a breaking marker → major once the project is past 1.0, minor before; `fix`/`perf` → patch;
 `build`/`chore`/`ci`/`docs`/`refactor`/`style`/`test` → none); then the profile's bump rules
 for anything else, marked `heuristic` in the report so the reader can overrule. `none`, or HEAD
 already carrying the latest tag, means no release is due: a real run reports that and stops; a
@@ -237,7 +237,7 @@ number where possible (a fix commit with no issue still counts; loose `#N` match
 prose mentions, so prefer `Fixes #N`/`Closes #N` trailers). For each, find a test that would
 fail if the fix were reverted, cited `file:line`; a comment naming the issue is not a test.
 For the newest N without one (`--max-archaeology`, default 8), write the smallest assertion
-that executes the fixed path in the crate's own test convention, then **prove it bites**: check
+that executes the fixed path in the project's own test convention, then **prove it bites**: check
 out the fix's parent for the fixed source files only, run the test, it must fail; restore, it
 must pass. A test that passes on the pre-fix code is not accepted. Commit accepted tests on
 the release branch, one per bug. A new assertion that fails on HEAD is a regression and blocks

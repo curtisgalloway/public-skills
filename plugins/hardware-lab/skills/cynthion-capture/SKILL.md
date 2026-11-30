@@ -186,9 +186,8 @@ python3 scripts/capture.py capture.pcap
 python3 scripts/capture.py -d 30 -s fs capture-fs.pcap
 ```
 
-SOF tokens are dropped at capture time. To compress the output, pipe through gzip
-or name the output `.pcap.gz` and use `rolling_capture.py` instead (which always
-writes compressed segments).
+SOF tokens are dropped at capture time. To compress the output, gzip the file afterwards,
+or use the Rust tool or `rolling_capture.py`, which write gzip-compressed output.
 
 Same options as the Rust tool. On Linux without udev rules, prefix with `sudo`.
 

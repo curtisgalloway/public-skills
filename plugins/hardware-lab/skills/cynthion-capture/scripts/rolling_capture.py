@@ -31,7 +31,7 @@ Options:
     --no-index              Skip JSON indexing (index later with index_pcap.py)
 
 Output per segment:
-    <prefix>_YYYYMMDD_HHMMSS.pcap   raw libpcap (LINKTYPE_USB_2_0)
+    <prefix>_YYYYMMDD_HHMMSS.pcap.gz  gzip-compressed libpcap (LINKTYPE_USB_2_0)
     <prefix>_YYYYMMDD_HHMMSS.json   per-device index (async, written after rotation)
 
 Session output:

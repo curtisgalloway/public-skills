@@ -327,7 +327,7 @@ then by file. Above it, always, one line per arm that did not finish cleanly:
 
 ```
 !!! ARM FAILED: security — no output file (expected <run>/security.json)
-!!! ARM PARTIAL: docs — ran out of budget after 40 tool calls; 3 findings written
+!!! ARM PARTIAL: docs — arm declared partial: ran out of budget after 40 tool calls
 ```
 
 Present the table to the user verbatim, with the arm-status lines above it and the counts of

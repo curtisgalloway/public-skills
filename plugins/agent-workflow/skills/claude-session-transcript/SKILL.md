@@ -139,6 +139,6 @@ Avoid `Read` without bounds on a multi-MB transcript — it will blow the agent'
 
 ## What this skill does NOT cover
 
-- **Tool-call event extraction.** `/learn` filters for `type == "assistant"` events with `tool_use` blocks and matches them with subsequent `tool_result` events. Those rules live in `/learn`'s skill body, not here.
+- **Tool-call event extraction.** Pairing `tool_use` blocks in `assistant` events with their later `tool_result` events is not covered here; a calling skill that needs it defines its own rules.
 - **Per-skill output formats.** What to do with the extracted prompts is each calling skill's concern.
 - **Cross-session correlation.** Joining sessions that share state (e.g. a sub-agent session continuing from a parent) is not addressed here.

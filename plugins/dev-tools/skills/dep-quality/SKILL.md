@@ -41,7 +41,7 @@ Each package gets:
   single maintainer, 94% of trailing-year commits`). Always relay the
   reason codes when recommending, not just the number.
 - **Confidence (0–1)** — fraction of components computed from primary
-  data. Below 0.6, treat the score as a hint, say so explicitly, and
+  data. Below 0.5 (the script flags it `LOW CONFIDENCE`), treat the score as a hint, say so explicitly, and
   weigh qualitative inspection more heavily.
 
 Rules of thumb when comparing alternatives:
@@ -71,7 +71,7 @@ Rules of thumb when comparing alternatives:
 | Responsiveness | 0.30 | Maintainer response to *external* issue/PR inflow — items filed by anyone who committed in the trailing year are excluded, so a solo maintainer merging their own PRs can't self-score. Bot-filed items (dependabot, renovate, and friends) are excluded on the same principle: merging your own robots is not evidence anyone answers outside contributors. Conditional on demand: quiet-but-finished projects are scored by release recency instead of penalized for silence; ignored inflow is what signals abandonment. |
 | Adoption | 0.25 | Reverse-dependency count (log-scaled), not stars. Stars measure marketing; dependents measure other engineers betting on the project. crates.io reports this natively; for npm/PyPI it is the deps.dev dependent count of the default version (an undercount of all-versions use — the log scale absorbs most of the difference). Falls back to stars with a confidence penalty where no dependents source exists. |
 | Bus factor | 0.20 | Distinct **human** stewards in trailing-year commits. Bots and AI agents are excluded: accounts with GitHub `type: Bot`, `*[bot]` logins, known bot/agent author names, and commits whose only human trace is an agent `Co-Authored-By` trailer. Agent-authored commits landed under a human identity count for that human — they reviewed and carry stewardship. Heavy concentration in one human is penalized. |
-| Security hygiene | 0.15 | Advisory *fix latency* (how fast past CVEs were patched), not CVE count — counting CVEs punishes popular, well-audited projects. Blends in OpenSSF Scorecard when reachable. |
+| Security hygiene | 0.15 | Share of past advisories with a patched version (no known advisories scores 8/10), not CVE count — counting CVEs punishes popular, well-audited projects. Blends in OpenSSF Scorecard when reachable. |
 | Release discipline | 0.10 | Cadence over trailing 24 months and gap regularity, from registry version history when available — GitHub releases mislead for crates living in monorepos, whose tags belong to other components or don't exist at all. |
 
 **Aggregation:** weighted geometric mean over (component + 0.5), minus 0.5.

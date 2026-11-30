@@ -12,7 +12,7 @@ SPDX-FileCopyrightText: 2026 Curtis Galloway
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Cynthion Device Profile Generator
+# USB Device Profile Generator
 
 A **device profile** is a JSON file that records the static structural facts about
 a USB device's endpoint configuration. It is consumed by the Cynthion decode
