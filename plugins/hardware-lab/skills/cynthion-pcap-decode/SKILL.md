@@ -57,7 +57,7 @@ python3 decode.py capture.pcap --format transcript
 # Markdown summary report
 python3 decode.py capture.pcap --format markdown
 
-# Enumeration phase only (SET_ADDRESS + descriptor reads)
+# Enumeration phase only (SET_ADDRESS, GET_DESCRIPTOR, SET_CONFIGURATION)
 python3 decode.py capture.pcap --phase enumeration --format transcript
 
 # Filter by device address and endpoint
@@ -104,9 +104,10 @@ IN     addr=1 ep=1  → NAK              (device busy, no data yet)
 OUT    addr=2 ep=2  → DATA1 [64 bytes] → ACK      (bulk write)
 ```
 
-Transactions with NAK or STALL handshakes are preserved in the output but
-marked accordingly. Transactions with no handshake (timeout/loss) are also
-kept and flagged.
+`stream_transactions()` keeps NAK, STALL and no-handshake (timeout/loss)
+transactions and records the outcome in `Transaction.handshake`. The
+`decode.py` output lists only transfers, which are built from successful
+transactions, so those transactions do not appear there.
 
 DATA0/DATA1 alternation is used to detect retransmissions: if the host
 receives no ACK, it retransmits the same DATA0/DATA1. The decoder does not
@@ -128,8 +129,8 @@ own transfer (bulk endpoint descriptors are needed for full reassembly).
 
 **Interrupt transfers** — like bulk but polled at a fixed interval. The
 decoder cannot distinguish interrupt from bulk without an endpoint descriptor;
-it defaults to "bulk". Add `--filter transfer-type=interrupt` if you know the
-endpoint type.
+it labels every non-control transfer "bulk", so `--filter transfer-type=interrupt`
+matches nothing today; filter by `endpoint=N` instead.
 
 **Isochronous transfers** — periodic, no handshake. Not yet fully supported;
 raw packets are preserved.
@@ -147,20 +148,16 @@ Control transfers on EP0 are decoded automatically:
 | Interface (0x04) | Class/subclass/protocol (identifies HID, MSC, CDC, etc.) |
 | Endpoint (0x05) | Direction, type (bulk/interrupt/iso), max packet size |
 | String (0x03) | Manufacturer, product, serial (UTF-16LE) |
-| HID (0x21) | HID descriptor metadata |
 
 **Class-specific decoders** (invoked automatically when the request type is
 `class`):
 
 | Class | What is decoded |
 |---|---|
-| HID keyboard (boot protocol) | Modifier bitmask + keycode array from 8-byte reports |
-| HID mouse (boot protocol) | Button byte + signed dx/dy/wheel from 3–4 byte reports |
 | MSC (SCSI) | CBW: opcode, LUN, transfer length, SCSI CDB; CSW: status |
 | CDC-ACM | SET_LINE_CODING (baud/parity/stop/bits), SET_CONTROL_LINE_STATE (DTR/RTS) |
 | MIDI | Cable number + MIDI event bytes per USB-MIDI event packet |
-| UVC | Stub — raw bytes, length |
-| USB Audio | Stub — raw bytes, length |
+| Hub | Port SET/CLEAR_FEATURE (feature name), GET_STATUS (status and change bits) |
 | Vendor-specific | First 64 bytes as hex |
 
 ## JSON output structure

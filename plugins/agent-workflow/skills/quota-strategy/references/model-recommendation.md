@@ -28,7 +28,7 @@ an [estimate] is an [estimate].
 
 Examples:
 
-- **[published]** API list price is $10 per million output tokens.
+- **[published]** API list price is $10 per million input tokens.
 - **[derived]** At $10 vs $4 per million, the per-token ratio is 2.5×.
 - **[estimate]** On one third-party coding test the cheaper model was only 22% cheaper
   overall, because it used more tokens.

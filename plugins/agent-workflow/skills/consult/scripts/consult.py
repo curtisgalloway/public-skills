@@ -500,7 +500,7 @@ def main(argv=None):
             raise ConsultError("State directory must be outside the consulted project")
         peer = args.peer or DEFAULT_PEER.get(args.origin)
         if not peer:
-            raise ConsultError("--to is required when consulting from agy")
+            raise ConsultError("--to is required when consulting from agy or muse")
         if peer == args.origin and not args.model:
             # The same CLI on its default model is most likely the same model:
             # an echo, not a second opinion.

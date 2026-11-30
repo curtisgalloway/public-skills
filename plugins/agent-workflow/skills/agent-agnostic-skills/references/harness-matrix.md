@@ -166,7 +166,9 @@ Code sends `tool_name` and `tool_input` flat at the top level.
 | allow | `{"decision":"allow"}` — **an empty object or empty stdout is not accepted** | exit 0; silence is fine |
 | other | `"ask"` requests confirmation | `"ask"` via `permissionDecision` |
 
-The fields are additive across harnesses, so one response can satisfy all of them.
+The deny fields are additive across harnesses, so one deny response can satisfy all of them.
+Never broadcast an allow: Claude Code reads `permissionDecision: "allow"` as auto-approve
+(see SKILL.md, "Emit every dialect at once").
 
 ### Caveats
 
@@ -258,7 +260,7 @@ fire, they may be the only record you get.
 When a path here is wrong, these report what the build actually reads:
 
 - Antigravity: `/hooks`, `/permissions`, `/permissions list`, `/agents`, `/skills`, `/config`
-- Claude Code: `/hooks`, `/permissions`, `/agents`, `/config`
+- Claude Code: `/hooks`, `/permissions`, `/agents`, `/memory`, `/config`
 - Codex CLI: `codex features list`, `codex debug models`, and `codex debug prompt-input`
 
 And the check no command replaces: deliberately trigger the behavior your tool exists to catch, and

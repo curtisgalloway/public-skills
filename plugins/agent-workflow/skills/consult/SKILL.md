@@ -274,8 +274,8 @@ cp <skill-dir>/agents/codex/consult-runner.toml ~/.codex/agents/consult-runner.t
 The helper writes its state under `~/.local/state/agent-consult/` and starts the
 counterpart in its own sandbox. Neither works inside Codex's `workspace-write`
 sandbox on macOS, so the runner's helper calls need Codex's normal approval to
-run outside it. The runner asks for it on each helper call (`start`, `wait`,
-`read`, `close`); approve those, or add a Codex rule allowing
+run outside it. The runner asks for it on each helper call (`start`, `reply`,
+`wait`, `read`, `close`); approve those, or add a Codex rule allowing
 `python3 <skill-dir>/scripts/consult.py` outside the sandbox. Without the request
 it only reports "Operation not permitted" (observed 2026-10-17). A headless
 `codex exec` cannot give that approval, and the runner then reports the failure
@@ -304,7 +304,7 @@ Use files or quoted heredocs, never interpolate prose into shell command strings
 python3 <skill-dir>/scripts/consult.py start --from codex \
   --project <project> --message-file <brief-file>
 
-# Any direction can name the counterpart; --to is required from agy.
+# Any direction can name the counterpart; --to is required from agy or muse.
 python3 <skill-dir>/scripts/consult.py start --from claude --to agy \
   --project <project> --message-file <brief-file>
 

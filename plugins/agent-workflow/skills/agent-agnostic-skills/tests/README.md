@@ -56,12 +56,12 @@ that check exists to prevent.
 
 ## Known findings elsewhere in this repo
 
-Running the scanner over the skills under `plugins/` reports findings in the
-transcript-reading skills (`claude-session-transcript`, `teach`) and in a few
-places where the clean-room skills name Antigravity's layout specifically. Those are true
-statements, not bugs: the transcript skills are bound to one agent's session
-format by definition, and the clean-room install steps target one harness on
-purpose.
+Running the scanner over the skills under `plugins/` reports findings in
+`claude-session-transcript`, in a conversion fixture string in
+`gdoc-review-loop/scripts/doc_diff.py`, and in `quota-strategy`'s Codex usage
+reader and its tests (`$CODEX_HOME`). Those are true statements, not bugs: the
+transcript skill is bound to one agent's session format by definition, and the
+Codex reader reads Codex's own state on purpose.
 
 They are left unsuppressed so the report keeps telling the truth about what is
 portable and what isn't. Suppress a finding when you have *decided* something
