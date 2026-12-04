@@ -125,6 +125,10 @@ skills. Installing both loads every skill twice.
   project's `lab-notebook` process log, routes each open entry to where its fix belongs, and
   records the outcome in the log. This is the path from private auto-memory to reviewed,
   versioned instructions.
+  For a quick `CLAUDE.md` update inside Claude Code, Anthropic's `/revise-claude-md`
+  (`claude-md-management` plugin) is enough. This skill is for other harnesses and
+  `AGENTS.md`, lessons read from the transcript on disk, routing to the right file or
+  skill, and the 30-day `--full` analysis.
 - **`teach`** — later: summarize past sessions into teaching-oriented Markdown, one file per
   session not yet summarized (keyed on the session id in existing summary frontmatter).
 

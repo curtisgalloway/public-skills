@@ -25,6 +25,23 @@ will see. The output is always a proposal for review — never silent writes.
 - **Full** (`/learn --full`): the quick scan *plus* a 30-day analysis → new-skill proposals and
   fixes to existing skills.
 
+## When to use this instead of `/revise-claude-md`
+
+Anthropic's `claude-md-management` plugin has a `/revise-claude-md` command that does the
+core of quick mode: reflect on the session, draft one-line additions to `CLAUDE.md`, and
+apply them on approval. In a Claude Code session where that is all you need, use it. Use
+this skill when any of these holds:
+
+- The session runs in another harness (Codex, Antigravity), or the project keeps its
+  instructions in `AGENTS.md`.
+- The lessons are no longer in context: this skill reads the transcript on disk.
+- Lessons should also come from auto-memory or the `lab-notebook` process log, with the
+  outcome recorded back in that log.
+- A lesson may belong in the global file, the workspace file, or an existing skill, not
+  only in `CLAUDE.md`.
+- You want full mode (`/learn --full`): 30 days of sessions clustered into new-skill
+  proposals and fixes to existing skills.
+
 ## Division of labor with auto-memory
 
 Harnesses with persistent memory (Claude Code's auto-memory is on by default) already capture
