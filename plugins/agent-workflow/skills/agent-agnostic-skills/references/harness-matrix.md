@@ -237,7 +237,7 @@ settings — not by a variable the permission layer never reads.
 
 | | Antigravity | Claude Code |
 |---|---|---|
-| transcript | path given per event as `transcriptPath` | `~/.claude/projects/<slug>/<session>.jsonl` |
+| transcript | path given per event as `transcriptPath` | `${CLAUDE_CONFIG_DIR:-~/.claude}/projects/<slug>/<session>.jsonl` |
 | artifacts | `artifactDirectoryPath` per event; `~/.gemini/antigravity/brain/<GUID>/` | — |
 | conversation store | SQLite `.db` | — |
 | artifact types | task, implementation plan, walkthrough, other | — |

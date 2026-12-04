@@ -21,9 +21,13 @@ that bundles other plugins' skills is bumped whenever any of them change.
   plugin-version.py bump [--base REF] [--date YYYY-MM-DD] [PLUGIN ...]
       Bump the named plugins, or every plugin whose files changed since REF
       (default origin/main) and whose version has not been bumped yet.
-  plugin-version.py check [--base REF]
+  plugin-version.py check [--base REF | --push-before SHA]
       Fail if a plugin changed since REF without a new, well-formed, higher
       version, or if a marketplace entry declares a version of its own.
+      --push-before takes a push event's `before` SHA, the branch tip before
+      the push, so every commit in a multi-commit push is checked. An empty
+      or all-zero SHA (a new branch) falls back to HEAD^; a SHA this checkout
+      does not have (a force push) is a missing precondition.
 
 Exit codes follow the dev-tools/cli-conventions contract:
 
@@ -126,6 +130,20 @@ def changed_since(root: Path, base: str) -> tuple[str, list[str]]:
     return merge_base, sorted(set(committed) | set(untracked))
 
 
+ZERO_SHA_RE = re.compile(r"^0*$")
+
+
+def push_base(root: Path, before: str) -> str:
+    """The base for checking a push: its prior tip, or HEAD^ when there is none."""
+    if ZERO_SHA_RE.match(before.strip()):
+        print("push has no prior tip (new branch); checking against HEAD^")
+        return "HEAD^"
+    if git(root, "cat-file", "-e", f"{before}^{{commit}}", check=False).returncode != 0:
+        raise Precondition(f"the push's prior tip {before} is not in this checkout "
+                           "(force push or shallow clone?)")
+    return before
+
+
 def cmd_check(root: Path, base: str) -> int:
     merge_base, changed = changed_since(root, base)
     problems = []
@@ -189,12 +207,15 @@ def main(argv: list[str] | None = None) -> int:
                    default=datetime.date.today())
     b.add_argument("plugins", nargs="*")
     c = sub.add_parser("check")
-    c.add_argument("--base", default="origin/main")
+    where = c.add_mutually_exclusive_group()
+    where.add_argument("--base", default="origin/main")
+    where.add_argument("--push-before", metavar="SHA")
     args = ap.parse_args(argv)
     try:
         if args.cmd == "bump":
             return cmd_bump(args.root, args.base, args.date, args.plugins)
-        return cmd_check(args.root, args.base)
+        base = args.base if args.push_before is None else push_base(args.root, args.push_before)
+        return cmd_check(args.root, base)
     except Precondition as e:
         print(e, file=sys.stderr)
         return 3
