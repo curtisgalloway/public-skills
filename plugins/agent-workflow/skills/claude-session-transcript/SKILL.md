@@ -14,20 +14,28 @@ This skill is a reference for other skills that need to read the user's prompts 
 
 ## Where transcripts live
 
-Each session is logged as a JSONL file under:
+Each session is logged as a JSONL file under the Claude configuration root:
 
 ```
-$HOME/.claude/projects/<project-key>/<session-uuid>.jsonl
+$CLAUDE_ROOT/projects/<project-key>/<session-uuid>.jsonl
 ```
 
-- `<project-key>` is derived from the cwd at session start: every character that is not a letter or digit (slashes, dots, underscores) replaced with a hyphen, including the leading slash. Example: `/home/alice/projects/my-project` → `-home-alice-projects-my-project`.
+where the root is `CLAUDE_CONFIG_DIR` when it is set, and `$HOME/.claude` only by default:
+
+```bash
+CLAUDE_ROOT="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+```
+
+Claude Code moves session history (with its other settings) when `CLAUDE_CONFIG_DIR` is set, so a lookup that hard-codes `$HOME/.claude` finds nothing for those users.
+
+- `<project-key>` is derived from the cwd at session start: every character that is not a letter or digit (slashes, dots, underscores) replaced with a hyphen, including the leading slash. Example: `/home/alice/projects/my-project` → `-home-alice-projects-my-project`. Very long paths are shortened, so a long key may not match this rule exactly.
 - `<session-uuid>` is the harness's session UUID.
 
 Each line of the file is one JSON event — user message, assistant message, tool call, tool result, etc.
 
 ## Locating the live session
 
-**In a hook context**, the hook's JSON stdin carries `transcript_path` (and `session_id`) — use those. This is the authoritative mechanism: the path travels with the event, so it cannot be out of sync with the session that fired the hook.
+**In a hook context**, the hook's JSON stdin carries `transcript_path` (and `session_id`) — use those, whatever the configuration root. This is the authoritative mechanism: the path travels with the event, so it cannot be out of sync with the session that fired the hook.
 
 **Otherwise**, match a session ID provided by the running harness against transcript
 filenames. Confirm the recorded project and working directory. When no ID is available,
@@ -37,14 +45,21 @@ concurrently.
 
 ## Listing sessions for the current project
 
-For skills that need to walk the project's full session history (e.g. `/teach`):
+For skills that need to walk the project's session history (e.g. `/teach`), a shortcut that covers **one checkout**, the current directory:
 
 ```bash
+CLAUDE_ROOT="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 PROJECT_KEY="$(pwd | sed 's/[^A-Za-z0-9]/-/g')"
-ls -t "$HOME/.claude/projects/$PROJECT_KEY"/*.jsonl
+ls -t "$CLAUDE_ROOT/projects/$PROJECT_KEY"/*.jsonl
 ```
 
-`-t` sorts newest first; reverse for chronological order. If the working directory changed mid-session, the live session's transcript may not be under the cwd-derived project key.
+`-t` sorts newest first; reverse for chronological order. This is not a full inventory of the project:
+
+- Sessions started in another checkout of the same repository, including linked worktrees (`git worktree list`), sit under their own keys. Decide whether the task wants them: list each worktree's key on purpose, not by a looser glob that could pull in an unrelated project whose path shares a prefix.
+- If the working directory changed mid-session, the live session's transcript may not be under the cwd-derived key.
+- A long path's key may be shortened (see above), so a missing directory does not prove there is no history.
+
+**Optional: the Claude Agent SDK.** If the Python SDK is already installed, its project-scoped session listing is another discovery path. Pass the project directory explicitly, and set worktree inclusion deliberately: the current SDK includes worktrees by default. Use it only to find files. Its rendered messages drop `isMeta` entries and keep compaction summaries, which differs from the rules below, so read the raw JSONL for prompt extraction.
 
 ## Extracting real user prompts
 

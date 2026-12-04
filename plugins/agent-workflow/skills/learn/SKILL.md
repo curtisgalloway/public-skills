@@ -66,7 +66,7 @@ which lessons have been handled.
   project-scoped, ask before creating one, and create `AGENTS.md`: never add a `CLAUDE.md` next to
   an existing `AGENTS.md`, because Claude Code then stops reading the `AGENTS.md`.
 - **Session memory (if present):** the harness names the directory in its system prompt (Claude
-  Code: `$HOME/.claude/projects/<project-key>/memory/`, with `MEMORY.md` as the index).
+  Code: `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/<project-key>/memory/`, with `MEMORY.md` as the index).
 - **Process log (if present):** `<repo-root>/docs/process-log.md`, or wherever the project's
   documentation conventions or implementation plan put it. Its entry format is defined by the
   companion `lab-notebook` skill (sibling directory, `templates.md`). An entry is **open**
