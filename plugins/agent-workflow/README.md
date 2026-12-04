@@ -119,6 +119,11 @@ skills. Installing both loads every skill twice.
 - **`handoff`** — across a context clear or restart. Write mode dumps a `HANDOFF.md` the next
   session can cold-start from (task, state, decisions, dead ends, next steps); resume mode
   reads it back and continues. The reasoning is in [How To Claude](../../docs/how-to-claude.md).
+- **`shared-memory`** — across clients: use the memory-mcp server, one memory that claude.ai,
+  Claude Code, Codex and other MCP clients all read and write. Calls `memory_context` at the
+  start of a session, searches before writing, and keeps lasting preferences in
+  `preferences/` so they reach every client. Triggers on any session with `memory_*` tools,
+  and on "remember this" or "what do you know about me".
 - **`learn`** — after: review the session transcript for lessons that would have made it go
   smoother (failed commands, wrong tool arguments, user corrections, environment surprises)
   and propose additions to the workspace or global instruction file. It also reads the
