@@ -91,6 +91,37 @@ class RepoTest(unittest.TestCase):
     def version(self, rel: str) -> str:
         return json.loads((self.root / rel).read_text())["version"]
 
+    def head(self) -> str:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.root, env=GIT_ENV,
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    def test_push_check_covers_every_commit_in_the_push(self) -> None:
+        # #149: a two-commit push whose first commit changes a skill without a
+        # bump passed against HEAD^ but must fail against the prior tip.
+        before = self.head()
+        self.write("plugins/tools/skills/hammer/SKILL.md", "two\n")
+        self.git("commit", "-qam", "skill change, no bump")
+        self.write("README.md", "changed\n")
+        self.git("commit", "-qam", "unrelated")
+        self.assertEqual(self.run_tool("check", "--base", "HEAD^")[0], 0)
+        rc, out = self.run_tool("check", "--push-before", before)
+        self.assertEqual(rc, 1)
+        self.assertIn("tools: files changed", out)
+        self.assertIn("all: files changed", out)
+
+    def test_push_without_prior_tip_falls_back_to_head_parent(self) -> None:
+        self.write("README.md", "changed\n")
+        self.git("commit", "-qam", "unrelated")
+        for before in ("0" * 40, ""):
+            rc, out = self.run_tool("check", "--push-before", before)
+            self.assertEqual(rc, 0, out)
+            self.assertIn("HEAD^", out)
+
+    def test_push_with_unknown_prior_tip_is_a_precondition(self) -> None:
+        rc, out = self.run_tool("check", "--push-before", "1" * 40)
+        self.assertEqual(rc, 3)
+        self.assertIn("not in this checkout", out)
+
     def test_unrelated_change_needs_no_bump(self) -> None:
         self.write("README.md", "changed\n")
         self.assertEqual(self.run_tool("check", "--base", "main")[0], 0)
