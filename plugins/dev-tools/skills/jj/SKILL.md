@@ -20,7 +20,7 @@ If both `.jj/` and `.git/` exist, the repo is **colocated**. Git commands will a
 
 jj's defaults assume a human with an editor and a pager. You are neither.
 
-- Always pass `-m` to `describe` and `commit`. Without it jj opens `$EDITOR` and the command hangs forever.
+- Always pass `-m` to `describe`, `commit` and `split`, and `-m` or `-u` (`--use-destination-message`) to `squash`. Without it jj opens `$EDITOR` and the command hangs forever. (`squash` only asks when both changes have a description, which is the usual case here.)
 - Never pass `-i` / `--interactive`, and never run `jj diffedit` or `jj resolve`. These open a TUI diff editor and hang.
 - Verify after every mutation with `jj st` and `jj log`. jj does not fail loudly the way git does — it will record a conflict and report success.
 
@@ -56,8 +56,8 @@ jj's defaults assume a human with an editor and a pager. You are neither.
 | `git checkout <branch>` | `jj new <bookmark>` |
 | `git checkout -- <file>` | `jj restore <file>` |
 | `git stash` | not needed — `jj new` |
-| `git rebase -i` to squash | `jj squash` (moves `@` into `@-`) |
-| `git rebase -i` to split | `jj split <paths>` |
+| `git rebase -i` to squash | `jj squash -u` (moves `@` into `@-`, keeps `@-`'s message) |
+| `git rebase -i` to split | `jj split -m "msg" <paths>` |
 | `git rebase --onto` | `jj rebase -r\|-s\|-b <rev> -d <dest>` |
 | `git reset --hard` | `jj undo`, or `jj op restore <op-id>` |
 | `git blame` | `jj file annotate <path>` |
@@ -70,11 +70,11 @@ jj's defaults assume a human with an editor and a pager. You are neither.
 
 Bookmarks do not follow you. `jj new` on top of a bookmark leaves the bookmark pointing at the old commit.
 
-- Point one at a commit: `jj bookmark set <name> -r @-`. Moving a bookmark backwards needs `--allow-backwards`.
-- `jj git push` pushes tracked bookmarks. A bookmark not yet on the remote needs `--allow-new`. Push one specifically with `jj git push -b <name>`.
+- Point one at a commit: `jj bookmark set <name> -r @-`. Before jj 0.48, moving a bookmark backwards needs `--allow-backwards`; from 0.48 it moves with a warning, so check `jj bookmark list` afterwards.
+- `jj git push` pushes tracked bookmarks. A bookmark not yet on the remote must be tracked first: `jj bookmark track <name> --remote=origin` (jj before 0.36: `jj git push --allow-new`, since removed). Push one specifically with `jj git push -b <name>`.
 - To get a change onto a throwaway PR branch: `jj git push -c @-` creates a bookmark named `push-<change-id>` and pushes it.
 - Prefer pushing `@-` over `@` — `@` is usually an empty in-progress change.
-- Updating an existing PR means rewriting the change, not stacking on it: `jj squash --into <change-id>` or `jj edit <change-id>`, then `jj bookmark set <name> -r <change-id>` and `jj git push`.
+- Updating an existing PR means rewriting the change, not stacking on it: `jj squash -u --into <change-id>` or `jj edit <change-id>`, then `jj bookmark set <name> -r <change-id>` and `jj git push`.
 - Run `jj bookmark list` and confirm the target before pushing. Never push to a protected branch.
 
 ## Fetch and rebase
@@ -102,7 +102,7 @@ jj may use a 3-way diff-style marker block (`%%%%%%%` with a diff inside) rather
 Nothing is lost.
 
 - `jj op log` — every operation, with IDs.
-- `jj undo` — reverse the last operation (itself undoable).
+- `jj undo` — reverse the last operation; repeat to step further back, `jj redo` to step forward again.
 - `jj op restore <op-id>` — rewind the whole repo to that point.
 - `jj evolog -r <change-id>` — previous versions of one change; use it to recover an edit you squashed or abandoned.
 

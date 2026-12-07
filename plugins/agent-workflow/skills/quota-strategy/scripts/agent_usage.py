@@ -17,8 +17,8 @@ token counts for a Google Cloud project from Cloud Monitoring.
          for the project named, via `gcloud auth print-access-token`
 
 The agy and Muse formats are undocumented and were decoded from live runs (agy 1.2.x,
-Muse Code 1.4.9, 2026-10). A source whose format has moved reports zero rows plus a
-warning on stderr rather than a wrong number.
+Muse Code 1.4.9, 2026-10). A source whose format has moved reports zero rows rather
+than a wrong number, with a warning on stderr when a file cannot be read or parsed.
 
 Usage:  python3 agent_usage.py [--days N] [--source codex|agy|muse ...]
                                [--vertex PROJECT] [--json]

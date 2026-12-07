@@ -211,7 +211,7 @@ def make_plan(patch: str, tier: str = "auto", close: bool = False,
         reasons.append(f"{changed} changed line(s), at most {LIGHT_MAX_LINES}, no risk trigger")
     else:
         chosen = "standard"
-        reasons.append(f"{changed} changed lines of code, no full-tier trigger")
+        reasons.append(f"{changed} changed lines, no full-tier trigger")
 
     if chosen == "light":
         names = ["light"]

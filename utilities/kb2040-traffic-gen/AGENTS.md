@@ -83,8 +83,8 @@ Useful grep targets in the host log:
 
 | Pattern                                                  | Meaning                                                          |
 | -------------------------------------------------------- | ---------------------------------------------------------------- |
-| `Opening data /dev/ttyACM`                               | New session is opening serial ports                              |
-| `host→dev     7B  'start\n'`                             | Supervisor triggered a fresh cycle                               |
+| `Opening data`                                           | New session is opening serial ports                              |
+| `host→dev     6B  'start\n'`                             | Supervisor triggered a fresh cycle                               |
 | `gate CLOSE '[cdc-large]'`                               | Device started a CDC echo-verifying pattern                      |
 | `gate OPEN '[cdc-receive]'`                              | Device is ready for host probe bursts                            |
 | `--- session ended; device should be re-enumerating ---` | One full cycle done; supervisor about to loop                    |
@@ -108,7 +108,7 @@ that confirms one full reconnect+restart actually round-tripped.
 | Symptom                                                                 | Likely cause / fix                                                                                                |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `Permission denied` opening ttyACM*                                     | dialout group not active in this process → use `sg dialout -c '...'`                                              |
-| `KB2040 data port not found`                                            | Device not enumerated. Check `--list`; confirm cable; if `CIRCUITPY` mounted but no ACM devices, re-copy `boot.py`.|
+| `waiting for KB2040 to enumerate...`                                    | Device not enumerated. Check `--list`; confirm cable; if `CIRCUITPY` mounted but no ACM devices, re-copy `boot.py`.|
 | Only one ttyACM device shows up with VID 0x239a                         | `boot.py` didn't enable both CDC interfaces — push the file again, then reset the board.                          |
 | `dev→host` traffic stops with no `session ended`                        | Echo thread died but supervisor isn't watching (only happens if you bypass the supervisor or use `--once`).       |
 | `gate CLOSE` followed by silence forever                                | The next marker arrived after a USB disconnect that killed the console thread. With the supervisor, this resolves at the next `[reconnect]`. |

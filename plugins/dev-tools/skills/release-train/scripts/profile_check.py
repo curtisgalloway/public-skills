@@ -8,7 +8,7 @@ helper list grows, a workflow job is renamed, a packaging script moves. This
 script turns "is the profile still true?" into a mechanical answer, so the
 train can refuse to run on a stale profile instead of shipping from one.
 
-Checks, in order:
+Checks:
 
   sources   every row of the `## Sources` table (path | blob | feeds) still
             hashes to the recorded git blob id. A changed source means the
@@ -34,7 +34,8 @@ changed sources feed. It never touches any other line.
 Exit codes follow the cli-conventions contract:
 
   0  profile is current
-  1  ran fine; found drift or a malformed profile (details on stdout)
+  1  ran fine; found drift or a malformed profile (details on stdout);
+     with --update the findings are reported and the exit code is 0
   2  usage error
   3  missing precondition (profile or repo not found)
 """

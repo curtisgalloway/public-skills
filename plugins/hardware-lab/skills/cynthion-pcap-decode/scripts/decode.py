@@ -13,7 +13,7 @@ Usage:
     python3 decode.py capture.pcap --format transcript
     python3 decode.py capture.pcap --format markdown
     python3 decode.py capture.pcap --filter address=2
-    python3 decode.py capture.pcap --filter endpoint=1 --filter transfer-type=interrupt
+    python3 decode.py capture.pcap --filter endpoint=1 --filter transfer-type=bulk
     python3 decode.py capture.pcap --phase enumeration
     python3 decode.py capture.pcap --time-range 0.0,1.5
     python3 decode.py capture.pcap --native   # force fallback decoder

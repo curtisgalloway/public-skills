@@ -41,6 +41,7 @@ class ImplementerGuardTests(unittest.TestCase):
     def test_ordinary_work_is_allowed(self):
         for command in ("git status",
                         "git commit -m 'push the parser forward'",
+                        'git commit -m "tidy; push the parser forward"',
                         "git -C /work/tree log --oneline -5",
                         "git rebase origin/main",
                         "git fetch origin main && git cherry origin/main HEAD",
@@ -58,6 +59,8 @@ class ImplementerGuardTests(unittest.TestCase):
                         "make test && git push",
                         "env GIT_TRACE=1 git push",
                         "sh -c 'git push origin HEAD'",
+                        "sh -c 'git push; echo done'",
+                        'bash -c "git push && echo ok"',
                         "gh pr create --fill",
                         "gh pr merge 12 --squash",
                         "gh api repos/o/r/pulls",

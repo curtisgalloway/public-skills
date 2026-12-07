@@ -195,14 +195,14 @@ def update_manifest(manifest_path: str, pcap_path: str, index: dict):
         f.write("\n")
 
 
-def _print_summary(pcap_path: str, index: dict):
+def _print_summary(pcap_path: str, index: dict, file=None):
     devices = index.get("devices", {})
     dt = datetime.fromtimestamp(index["start_time"] or 0, tz=timezone.utc)
     print(f"{os.path.basename(pcap_path)}  "
           f"[{dt.strftime('%Y-%m-%d %H:%M:%S')} UTC]  "
           f"{index['duration_s']:.1f}s  "
           f"{index['packets']} pkts  "
-          f"{len(devices)} device(s)")
+          f"{len(devices)} device(s)", file=file)
     for addr_s, info in devices.items():
         vid_pid = ""
         if "idVendor" in info:
@@ -212,7 +212,7 @@ def _print_summary(pcap_path: str, index: dict):
                 vid_pid += f"  class={cls}"
         print(f"  addr {addr_s:>3}  {info['transfers']:>6} transfers"
               f"  {info.get('first_seen', 0):.3f}–{info.get('last_seen', 0):.3f}s"
-              f"{vid_pid}")
+              f"{vid_pid}", file=file)
 
 
 def main():
@@ -236,17 +236,19 @@ def main():
             print(f"SKIP: {pcap_path} — not found", file=sys.stderr)
             continue
 
-        print(f"Indexing {pcap_path} ...", end=" ", flush=True)
+        # With --stdout, stdout carries only the JSON; progress goes to stderr.
+        log = sys.stderr if args.stdout else sys.stdout
+        print(f"Indexing {pcap_path} ...", end=" ", flush=True, file=log)
         index = build_index(pcap_path, decode)
 
         if args.stdout:
-            print()
+            print(file=log)
             print(json.dumps(index, indent=2))
         else:
             out = write_index(pcap_path, index)
             print(f"→ {out}")
 
-        _print_summary(pcap_path, index)
+        _print_summary(pcap_path, index, file=log)
 
         if args.manifest:
             manifest_path = os.path.join(args.manifest, "manifest.json")

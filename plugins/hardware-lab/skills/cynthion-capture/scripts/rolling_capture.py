@@ -29,6 +29,7 @@ Options:
     --speed auto|hs|fs|ls   USB speed filter (default: auto)
     --duration N            Stop the whole session after N seconds (optional)
     --no-index              Skip JSON indexing (index later with index_pcap.py)
+    --target-host [USER@]HOST  Measure clock offset over SSH at capture start (optional)
 
 Output per segment:
     <prefix>_YYYYMMDD_HHMMSS.pcap.gz  gzip-compressed libpcap (LINKTYPE_USB_2_0)

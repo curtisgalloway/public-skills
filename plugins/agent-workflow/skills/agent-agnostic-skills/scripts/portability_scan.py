@@ -110,7 +110,7 @@ BRAND_TOOLS = {
     "codex": {"exec_command", "write_stdin", "apply_patch", "spawn_agent",
               "followup_task", "wait_agent"},
     "claude-code": {"Read", "Write", "Edit", "MultiEdit", "Bash", "Grep",
-                    "Glob", "WebFetch", "WebSearch", "NotebookEdit", "Task"},
+                    "Glob", "WebFetch", "WebSearch", "NotebookEdit", "Task", "Agent"},
     "gemini-cli": {"read_file", "write_file", "replace", "run_shell_command",
                    "web_fetch", "google_web_search", "glob",
                    "search_file_content", "grep_search", "read_many_files",

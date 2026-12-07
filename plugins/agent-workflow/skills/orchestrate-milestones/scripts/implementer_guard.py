@@ -22,7 +22,8 @@ import sys
 
 AGENT = "milestone-implementer"
 # Splits a command line into the commands it runs; quotes are not respected here,
-# which can only produce extra segments, never hide one.
+# so a separator inside a quoted argument leaves a segment with an unbalanced quote
+# (words_of strips those, so `sh -c 'git push; true'` is still seen).
 SEPARATORS = re.compile(r"&&|\|\||[;&|\n(){}`]|\$\(")
 # git options that take their value as the next word.
 GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}
@@ -37,7 +38,7 @@ def words_of(segment):
     try:
         return shlex.split(segment)
     except ValueError:
-        return segment.split()
+        return [word.strip("'\"") for word in segment.split()]
 
 
 def git_subcommand(words):

@@ -298,7 +298,7 @@ def report(repo_text, doc_text, out=sys.stdout):
         if len(checked) > 1:
             print("  ! more than one box ticked - ask the reviewer", file=out)
         if tuple(status["boxes"]) != BOXES:
-            print(f"  ! boxes are not the standard three: "
+            print(f"  ! boxes are not the standard two: "
                   f"{status['boxes'] or '(none found)'}", file=out)
         if not status["closed"]:
             print("  ! block has no closing rule; anything typed under "
@@ -381,7 +381,7 @@ across two lines with `response_format` and "quotes".
 ROUND_HEADER = "# Title \u2014 2026-09-01 r2\n\n"
 
 # The Doc-only sign-off block as Docs reads it back: the rules widen to
-# ----- and a box ticked in the UI comes back struck through.
+# ----- and a box ticked in the UI comes back as [x], with no ~~ on its label.
 STATUS_HEADER = """-----
 
 **Review status:**
