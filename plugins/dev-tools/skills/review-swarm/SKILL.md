@@ -139,8 +139,9 @@ Create the run directory (under the harness's scratch space; never inside the re
 write:
 
 - `scope.txt` — repository path, base and head commits, how the scope was chosen.
-- `files.txt` — `git diff --name-only <base>...<head>`, one path per line. Deleted files are
-  listed with a `D ` prefix so an arm knows there is nothing to quote there.
+- `files.txt` — `git diff --name-only <base>...<head>`, one path per line. Give each deleted
+  file (`git diff --name-only --diff-filter=D <base>...<head>`) a `D ` prefix so an arm knows
+  there is nothing to quote there.
 - `diff.patch` — `git diff <base>...<head>`. The planner reads it in step 2 and the checker
   reads its hunks in step 5.
 
@@ -162,8 +163,8 @@ the model class (strong or cheap) and the budget for each, and the reasons:
 
 | Tier | When | Arms |
 |---|---|---|
-| `light` | No code file changed (prose, plan, evidence, data, config), or at most 50 changed lines of code with no risk trigger | `light` (strong model when code changed, cheap otherwise) |
-| `standard` | More than 50 changed lines of code, no risk trigger | `correctness` (strong), `docs`, `compat`, `context`; plus `security` when the changed code touches a security surface (process spawning, `eval`, sockets, SQL, deserialization, temp files) |
+| `light` | No code file changed (prose, plan, evidence, data, config), or code changed in a diff of at most 50 changed lines (every file counted) with no risk trigger | `light` (strong model when code changed, cheap otherwise) |
+| `standard` | Code changed in a diff of more than 50 changed lines, no risk trigger | `correctness` (strong), `docs`, `compat`, `context`; plus `security` when the changed code touches a security surface (process spawning, `eval`, sockets, SQL, deserialization, temp files) |
 | `full` | Changed code touches secrets or auth, concurrency, or a persisted format (by words in the changed lines or by path, such as `migrations/` or `*.sql`); or `--close` on a diff that changes code; or the user asks | all seven; `correctness` strong, and `security` or `compat` strong when theirs is the trigger that fired |
 
 Pass `--close` when this review is the gate before merging a pull request or closing a

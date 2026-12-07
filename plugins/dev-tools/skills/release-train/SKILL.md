@@ -174,7 +174,7 @@ or a row is `MALFORMED`: its blob cell is not a hex id, `unknown` or `-`),
 `paths` (a backtick-quoted repo path in the profile no longer exists), `headings` (a required
 section is missing), `channels` (an arm lacks a required bullet, or names a workflow job that
 is not in the release workflow), and `smoke` (with `--cli`, a smoke row's subcommand is not in
-`--help`). Exit 1 on any finding.
+`--help`). Exit 1 on any finding, except with `--update`, which reports findings and exits 0.
 
 On `CHANGED` rows: re-read the changed file, revise the sections the row says it feeds, and
 only then run `--update`, which rewrites the blob ids and the "Derived from commit" line and

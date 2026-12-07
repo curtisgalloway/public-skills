@@ -22,7 +22,7 @@ Protocol source: packetry src/backend/cynthion.rs
   Analyzer iface:  class=0xFF sub=0x10 proto=0x01
   Bulk IN:         0x81, 16 KiB transfers
   Control req 1:   start/stop  (ControlOut, vendor|interface)
-    value byte:    bits[2:1]=speed (0=auto,1=LS,2=FS,3=HS), bit[0]=enable
+    value byte:    bits[2:1]=speed (0=HS,1=FS,2=LS,3=auto), bit[0]=enable
   Frame format:    [len_be:2][ts_be:2][data:len][pad_if_odd]
   Event frame:     first byte == 0xFF (4-byte header, no payload)
 """

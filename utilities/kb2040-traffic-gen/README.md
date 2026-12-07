@@ -132,7 +132,7 @@ logs from the console port.
 
 | Marker            | What it does                                                                                 |
 | ----------------- | -------------------------------------------------------------------------------------------- |
-| `[cdc-large]`     | Device writes ~16 KiB in 64-byte chunks, then reads the echo back and verifies.              |
+| `[cdc-large]`     | Device writes 4 KiB in 64-byte chunks, then reads the echo back and verifies.                |
 | `[cdc-small]`     | Varied small packets (1–65 bytes) with echo verification.                                    |
 | `[cdc-patterns]`  | Named data patterns (zeros, 0xFF, ramps, etc.) with echo.                                    |
 | `[cdc-receive]`   | Host writes probe bursts, device reads and counts them. Probe-gate opens here.               |
@@ -175,7 +175,7 @@ line, then `Opening data …` for the next cycle.
 **`Permission denied: '/dev/ttyACM*'`**: you're not in the `dialout` group. See
 [Linux serial port permissions](#linux-serial-port-permissions).
 
-**`KB2040 data port not found`**: run `--list` to confirm the ports exist. If they don't,
+**`waiting for KB2040 to enumerate...`** (repeating): run `--list` to confirm the ports exist. If they don't,
 check the cable or press the device's reset. If only one Adafruit-VID port shows up, `boot.py`
 didn't enable both CDC interfaces; copy it again.
 

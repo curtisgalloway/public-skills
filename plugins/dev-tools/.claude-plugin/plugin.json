@@ -1,6 +1,6 @@
 {
   "name": "dev-tools",
-  "version": "2026.1130.0",
+  "version": "2026.1207.0",
   "description": "Engineering utilities: Jujutsu (jj) in place of git, evidence-based dependency scoring (dep-quality), conventions for CLIs that agents drive (cli-conventions), an adversarial code review of one to seven reviewers, sized to the diff, with a referee (review-swarm), and a release train that installs and smoke-tests every distribution channel before tagging (release-train).",
   "author": {
     "name": "curtisgalloway",

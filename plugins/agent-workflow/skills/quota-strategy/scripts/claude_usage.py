@@ -99,6 +99,9 @@ def pools(data):
 
 
 def main(argv):
+    if "-h" in argv or "--help" in argv:
+        print(__doc__.strip())
+        return 0
     cache_only = "--cache-only" in argv
     as_json = "--json" in argv
     want_model = None

@@ -63,8 +63,8 @@ def plugin_readme_text(plugin: str) -> str | None:
     """The full text of plugins/<plugin>/README.md, or None if absent.
 
     Deliberately the whole file rather than a "## Skills" section: only
-    dev-tools uses that heading. The other three organize by narrative
-    section ("The Cynthion pipeline", "Board experts"), so there is no
+    dev-tools uses that heading. The other two organize by narrative
+    section ("The Cynthion pipeline", "Bench instruments"), so there is no
     smaller region that reliably contains the list.
     """
     readme = REPO / "plugins" / plugin / "README.md"

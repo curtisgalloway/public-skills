@@ -101,7 +101,7 @@ or the harness cannot ask, report that and stop.
 
 ## Failures
 
-On a failure (exit code 1, a `status` of `failed`, or an `error` field), report
+On a failure (exit code 1, a `status` of `failed`, or a non-null `error`), report
 the error verbatim and stop. Do not retry, close or start another consultation.
 The one exception: if a helper command failed because the sandbox refused it
 (`Operation not permitted`, `Read-only file system`) and you had not requested

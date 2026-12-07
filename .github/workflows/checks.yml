@@ -36,7 +36,7 @@ jobs:
             python3 utilities/plugin-version.py check --push-before "$BEFORE"
           fi
 
-      - name: plugin-version tests
+      - name: utilities tests
         run: python3 -m unittest discover -s utilities/tests -v
 
       - name: Skill registration

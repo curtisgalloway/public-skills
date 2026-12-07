@@ -58,7 +58,7 @@ PROBE_PAYLOAD = bytes([0xCA, 0xFE, 0xBA, 0xBE] * 4)  # 16-byte recognizable mark
 
 class ProbeGate:
     """Suppresses probe bursts while the device runs a pattern that verifies its
-    own echo. The echo thread feeds inbound bytes through update(); when a known
+    own echo. The console thread feeds inbound bytes through update(); when a known
     pattern marker is seen, the gate opens or closes accordingly. Probes
     interleaved with cdc-large/small/patterns/mixed-all would otherwise corrupt
     the device's echo comparison.
@@ -282,7 +282,7 @@ def run_session(
     time.sleep(0.1)
     try:
         ser.write(b"start\n")
-        print(f"{ts()}  host→dev     7B  'start\\n'  (triggering device cycle)")
+        print(f"{ts()}  host→dev     6B  'start\\n'  (triggering device cycle)")
     except (serial.SerialException, OSError) as e:
         print(f"{ts()}  could not send start: {e}", file=sys.stderr)
 

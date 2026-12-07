@@ -69,6 +69,11 @@ def days_ago(iso):
     except ValueError:
         return None
 
+def days_ago_or(iso, default):
+    """days_ago, with a default for a missing or unparseable date (0 days is a real age)."""
+    d = days_ago(iso)
+    return default if d is None else d
+
 def clamp(x, lo=0.0, hi=10.0):
     return max(lo, min(hi, x))
 
@@ -357,7 +362,7 @@ def score_package(spec, args, token):
             if not is_bot_commit(c) and (c.get("author") or {}).get("login"):
                 maintainer_logins.add(c["author"]["login"])
     if issues is not None:
-        recent = [i for i in issues if (days_ago(i["created_at"]) or 999) <= 365
+        recent = [i for i in issues if days_ago_or(i["created_at"], 999) <= 365
                   and (i.get("user") or {}).get("login") not in maintainer_logins
                   and not is_bot_user(i.get("user"))]
         inflow = len(recent)
@@ -455,12 +460,13 @@ def score_package(spec, args, token):
         n24 = sum(1 for d in dated if d <= 730)
         s = 2 if n24 == 0 else 5 if n24 <= 2 else 8 if n24 <= 6 else 9
         gaps = [b - a for a, b in zip(dated, dated[1:])]
-        if len(gaps) >= 3 and max(gaps) < 3 * statistics.median(gaps):
+        regular = len(gaps) >= 3 and max(gaps) < 3 * statistics.median(gaps)
+        if regular:
             s += 1
         comps["releases"].set(s, f"{n24} releases in 24mo ({src})"
-                              + (", regular cadence" if s in (9, 10) else ""))
+                              + (", regular cadence" if regular else ""))
         if src == "github" and n24 == 0 and repo_d \
-                and (days_ago(repo_d.get("pushed_at")) or 9999) < 90:
+                and days_ago_or(repo_d.get("pushed_at"), 9999) < 90:
             comps["releases"].set(4, "no releases but active pushes (rolling repo?)",
                                   primary=False)
 
@@ -546,9 +552,10 @@ def deps_from_manifest(path):
                 for l in text.splitlines()
                 if l.strip() and not l.strip().startswith(("#", "-"))]
     if base == "pyproject.toml":
-        deps = re.findall(r'^\s*"([A-Za-z0-9_.-]+)', 
-                          text.split("dependencies = [", 1)[-1].split("]", 1)[0],
-                          re.M) if "dependencies = [" in text else []
+        # Quoted entries up to the list's closing bracket; a `]` inside a quoted
+        # entry (an extra, `requests[socks]`) does not end the list.
+        m = re.search(r'dependencies = \[((?:[^\]"\']|"[^"]*"|\'[^\']*\')*)\]', text)
+        deps = re.findall(r'["\']([A-Za-z0-9_.-]+)', m.group(1)) if m else []
         return ["pypi:" + d for d in deps]
     raise SystemExit(f"unsupported manifest: {base}")
 
