@@ -7,7 +7,7 @@
     "direction": "IN",
     "time_s": 2e-06,
     "payload_len": 18,
-    "payload_hex": "120100020000004034120cdcab0102030001",
+    "payload_hex": "12010002000000403412cdab000101020301",
     "setup": {
       "bmRequestType": "0x80",
       "direction": "IN",
@@ -44,8 +44,8 @@
     "endp": 0,
     "direction": "IN",
     "time_s": 1e-05,
-    "payload_len": 30,
-    "payload_hex": "1e0357006900640067006500740020004c00740064002e00",
+    "payload_len": 24,
+    "payload_hex": "180357006900640067006500740020004c00740064002e00",
     "setup": {
       "bmRequestType": "0x80",
       "direction": "IN",
@@ -59,7 +59,7 @@
     "decoded": {
       "descriptor_type": 3,
       "descriptor_name": "String",
-      "bLength": 30,
+      "bLength": 24,
       "bDescriptorType": 3,
       "string": "Widget Ltd."
     }
@@ -72,7 +72,7 @@
     "direction": "IN",
     "time_s": 1.8e-05,
     "payload_len": 30,
-    "payload_hex": "1e0345006d0070006c00650020005700690064006700650074",
+    "payload_hex": "1e034500780061006d0070006c0065002000570069006400670065007400",
     "setup": {
       "bmRequestType": "0x80",
       "direction": "IN",
@@ -99,7 +99,7 @@
     "direction": "IN",
     "time_s": 2.5e-05,
     "payload_len": 7,
-    "payload_hex": "07058104000000",
+    "payload_hex": "07058102400000",
     "setup": {
       "bmRequestType": "0x80",
       "direction": "IN",

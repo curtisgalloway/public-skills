@@ -521,10 +521,18 @@ def _decode_string_descriptor(d: bytes) -> dict:
     try:
         return {"bLength": bL, "bDescriptorType": bT, "string": payload.decode("utf-16-le")}
     except UnicodeDecodeError:
-        n = len(payload) // 2
-        langs = list(struct.unpack_from(f"<{n}H", payload))
-        return {"bLength": bL, "bDescriptorType": bT,
-                "language_ids": [f"{l:#06x}" for l in langs]}
+        return _decode_langid_descriptor(d)
+
+
+def _decode_langid_descriptor(d: bytes) -> dict:
+    """String descriptor zero: a list of 16-bit LANGIDs, e.g. 04 03 09 04."""
+    if len(d) < 2:
+        return {"error": "truncated"}
+    bL, bT = d[0], d[1]
+    n = len(d[2:]) // 2
+    langs = struct.unpack_from(f"<{n}H", d, 2)
+    return {"bLength": bL, "bDescriptorType": bT,
+            "language_ids": [f"{l:#06x}" for l in langs]}
 
 
 _DESCRIPTOR_DECODERS = {
@@ -606,9 +614,17 @@ def decode_content(setup: Optional[dict], payload: Optional[bytes]) -> Optional[
         return None
     if not payload:
         # Some control transfers carry all their meaning in the SETUP stage and
-        # have no data stage at all — hub SET_FEATURE/CLEAR_FEATURE (port power,
-        # port reset) are the common case worth naming.
+        # have no data stage at all — SET_ADDRESS, SET_CONFIGURATION, and hub
+        # SET_FEATURE/CLEAR_FEATURE (port power, port reset) are the common
+        # cases worth naming.
         req = setup.get("bRequest", 0)
+        if setup.get("type", "standard") == "standard":
+            if req == REQ_SET_ADDRESS:
+                return {"request": "SET_ADDRESS",
+                        "new_address": int(setup.get("wValue", "0x0"), 16)}
+            if req == REQ_SET_CONFIGURATION:
+                return {"request": "SET_CONFIGURATION",
+                        "value": int(setup.get("wValue", "0x0"), 16)}
         if (setup.get("type") == "class"
                 and setup.get("recipient", "device") in ("device", "other")
                 and req in HUB_REQUESTS):
@@ -624,12 +640,13 @@ def decode_content(setup: Optional[dict], payload: Optional[bytes]) -> Optional[
             dtype = (wval >> 8) & 0xFF
             dec   = _DESCRIPTOR_DECODERS.get(dtype)
             base  = {"descriptor_type": dtype, "descriptor_name": DESC.get(dtype, f"{dtype:#04x}")}
+            if dtype == 0x03 and (wval & 0xFF) == 0:
+                # String index 0 is the LANGID table, not UTF-16 text.
+                return {**base, **_decode_langid_descriptor(payload)}
             return {**base, **(dec(payload) if dec else {"raw": payload.hex()})}
-        if req == REQ_SET_ADDRESS:
-            return {"request": "SET_ADDRESS", "new_address": int(setup.get("wValue", "0x0"), 16)}
-        if req in (REQ_SET_CONFIGURATION, REQ_GET_CONFIGURATION):
-            return {"request": "SET_CONFIGURATION" if req == REQ_SET_CONFIGURATION else "GET_CONFIGURATION",
-                    "value": int(setup.get("wValue", "0x0"), 16)}
+        if req == REQ_GET_CONFIGURATION:
+            # The configuration value comes back in the one-byte data stage.
+            return {"request": "GET_CONFIGURATION", "value": payload[0]}
 
     elif kind == "class":
         if len(payload) in (31, 13):

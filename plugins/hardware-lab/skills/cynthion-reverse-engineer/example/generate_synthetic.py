@@ -40,7 +40,7 @@ DEVICE_DESCRIPTOR_XFER = {
     "direction": "IN",
     "time_s": 0.000002,
     "payload_len": 18,
-    "payload_hex": "120100020000004034120cdcab0102030001",
+    "payload_hex": "12010002000000403412cdab000101020301",
     "setup": {
         "bmRequestType": "0x80",
         "direction": "IN",
@@ -78,8 +78,8 @@ MANUFACTURER_STRING_XFER = {
     "endp": 0,
     "direction": "IN",
     "time_s": 0.000010,
-    "payload_len": 30,
-    "payload_hex": "1e0357006900640067006500740020004c00740064002e00",
+    "payload_len": 24,
+    "payload_hex": "180357006900640067006500740020004c00740064002e00",
     "setup": {
         "bmRequestType": "0x80",
         "direction": "IN",
@@ -93,7 +93,7 @@ MANUFACTURER_STRING_XFER = {
     "decoded": {
         "descriptor_type": 3,
         "descriptor_name": "String",
-        "bLength": 30,
+        "bLength": 24,
         "bDescriptorType": 3,
         "string": "Widget Ltd.",
     },
@@ -107,7 +107,7 @@ PRODUCT_STRING_XFER = {
     "direction": "IN",
     "time_s": 0.000018,
     "payload_len": 30,
-    "payload_hex": "1e0345006d0070006c00650020005700690064006700650074",
+    "payload_hex": "1e034500780061006d0070006c0065002000570069006400670065007400",
     "setup": {
         "bmRequestType": "0x80",
         "direction": "IN",
@@ -135,7 +135,7 @@ ENDPOINT_DESCRIPTOR_XFER = {
     "direction": "IN",
     "time_s": 0.000025,
     "payload_len": 7,
-    "payload_hex": "07058104000000",
+    "payload_hex": "07058102400000",
     "setup": {
         "bmRequestType": "0x80",
         "direction": "IN",

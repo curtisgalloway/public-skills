@@ -197,7 +197,8 @@ def generate_replay(
                          5,   # SET_ADDRESS (host handles this; skip in replay)
                          6,   # GET_DESCRIPTOR
                          9,   # SET_CONFIGURATION
-                         10,  # SET_INTERFACE class request
+                         10,  # GET_INTERFACE
+                         11,  # SET_INTERFACE (selects an alternate setting)
                      )]
 
     # Main replay function (libusb1 path)
