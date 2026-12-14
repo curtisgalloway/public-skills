@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
-# Copyright 2026 contributors
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-
+# SPDX-FileCopyrightText: 2026 contributors
+# SPDX-License-Identifier: Apache-2.0
 """Rolling Cynthion USB capture — writes rotating pcap segments with JSON indexes.
 
 Captures USB traffic continuously, rotating to a new pcap file every N seconds

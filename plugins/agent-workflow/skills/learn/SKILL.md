@@ -70,11 +70,11 @@ which lessons have been handled.
 - **Session history:** select the intended project and chat using the
   [session history reference](references/session-history.md). It covers Codex desktop,
   Codex app-server clients, and Claude Code.
-- **Session facets (full mode, Claude Code):** `$HOME/.claude/usage-data/facets/<session-uuid>.json`
+- **Session facets (full mode, Claude Code):** `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-data/facets/<session-uuid>.json`
   — per-session summaries the harness writes, with `brief_summary`, `goal_categories`,
   `friction_detail`, `outcome`, `session_type`. Use these summaries to select evidence for the full review.
 - **Global instruction file:** the user-level file the harness actually loads — for Claude Code
-  `$HOME/.claude/CLAUDE.md` (check what exists; some setups symlink it into a dotfiles repo, and
+  `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md` (check what exists; some setups symlink it into a dotfiles repo, and
   other harnesses load their own user-level files, so confirm what yours actually reads). Use for
   OS, toolchain, CLI ergonomics, shell quoting, generic tool gotchas.
 - **Workspace instruction file:** `<repo-root>/AGENTS.md` (the cross-agent convention, which
@@ -167,7 +167,7 @@ returns the proposal document, and the main session presents and applies.
 Prefer the harness's per-session summaries. On Claude Code:
 
 ```bash
-find "$HOME/.claude/usage-data/facets" -name "*.json" -type f -mtime -30
+find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-data/facets" -name "*.json" -type f -mtime -30
 ```
 
 Read each facet's `brief_summary`, `goal_categories`, `friction_detail`, `outcome`, and

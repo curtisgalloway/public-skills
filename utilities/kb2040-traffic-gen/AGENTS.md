@@ -85,8 +85,8 @@ Useful grep targets in the host log:
 | -------------------------------------------------------- | ---------------------------------------------------------------- |
 | `Opening data`                                           | New session is opening serial ports                              |
 | `host→dev     6B  'start\n'`                             | Supervisor triggered a fresh cycle                               |
-| `gate CLOSE '[cdc-large]'`                               | Device started a CDC echo-verifying pattern                      |
-| `gate OPEN '[cdc-receive]'`                              | Device is ready for host probe bursts                            |
+| `gate CLOSE  '[cdc-large]'`                              | Device started a CDC echo-verifying pattern                      |
+| `gate OPEN   '[cdc-receive]'`                            | Device is ready for host probe bursts                            |
 | `--- session ended; device should be re-enumerating ---` | One full cycle done; supervisor about to loop                    |
 | `waiting for KB2040 to enumerate...`                     | Device hasn't reappeared yet — long wait may indicate a real fail|
 
@@ -95,8 +95,8 @@ that confirms one full reconnect+restart actually round-tripped.
 
 ## Stopping cleanly
 
-- Foreground: Ctrl+C — `main()` catches `KeyboardInterrupt`, sets the
-  stop event, joins threads, closes ports.
+- Foreground: Ctrl+C — `main()` catches `KeyboardInterrupt` and exits; the
+  daemon threads and serial ports are released when the process ends.
 - Background task: use the harness's task-stop primitive (e.g.
   `TaskStop` in Claude Code). The supervisor will be SIGINT'd and exit
   the same way. The device will finish its current pattern, hit

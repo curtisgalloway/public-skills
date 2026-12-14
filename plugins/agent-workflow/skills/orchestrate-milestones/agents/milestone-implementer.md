@@ -40,7 +40,8 @@ case. Record which method you used.
 
 - **No push, pull request, or merge.** A hook in the plugin denies `git push` and every
   `gh` command for this agent. Leave the branch committed and clean. The orchestrator
-  lands it.
+  lands it. The hook matches command text, so a commit message that mentions `gh` or
+  `git push` is denied too: write the message to a file and use `git commit -F <file>`.
 - **No gated launches.** Don't launch another agent CLI, bypass a sandbox, touch hardware,
   or start a paid run, or anything else that needs the user's approval per launch.
   Prepare it instead: the brief, the workspace, any hashes, and the exact command. Then

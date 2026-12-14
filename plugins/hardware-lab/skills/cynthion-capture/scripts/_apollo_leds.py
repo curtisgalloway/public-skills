@@ -116,7 +116,7 @@ class ApolloLeds:
         """Fill-up animation — capture is running.
 
         Starts a daemon thread that cycles through _FILL_FRAMES at
-        _FILL_INTERVAL_S seconds per step.  Calls stop() to end it.
+        _FILL_INTERVAL_S seconds per step.  Call stop() to end it.
         """
         self._stop_thread()
         self._stop_event.clear()

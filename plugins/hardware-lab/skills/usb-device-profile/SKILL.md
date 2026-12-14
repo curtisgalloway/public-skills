@@ -21,7 +21,7 @@ enumeration phase. It is *not* a behavioral contract — do not add expected NAK
 rates, latency bounds, or error thresholds. Those belong in a separate
 `expectations` section that does not yet exist.
 
-See `docs/cynthion-pipeline-decisions.md` for full design rationale.
+See [`docs/cynthion-pipeline-decisions.md`](https://github.com/curtisgalloway/public-skills/blob/main/docs/cynthion-pipeline-decisions.md) in the public-skills repository for full design rationale.
 
 ---
 

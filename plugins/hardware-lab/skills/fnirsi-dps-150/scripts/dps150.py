@@ -9,13 +9,13 @@
 
 Exit status:
   0   success
-  2   usage error, or more than one candidate port
+  2   usage error, more than one candidate port, or `output on` without --yes
   3   precondition missing: pyserial, wrong device, a live output request
       above the supply's present upper limit, or a limit or setpoint that
       cannot be checked because it is not a finite number
   4   supply unreachable: no port, port busy, or no handshake
   21  a write landed but read back differently; check the state
-  22  a write went out and no status came back; check the state first
+  22  no status reply, after a write or on a plain read; check the state first
 """
 
 import argparse

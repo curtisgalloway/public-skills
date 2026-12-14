@@ -82,6 +82,7 @@ HUB_REQUESTS = {
     0x09: "RESET_TT", 0x0A: "GET_TT_STATE", 0x0B: "STOP_TT",
 }
 
+HUB_FEATURES = {0: "C_HUB_LOCAL_POWER", 1: "C_HUB_OVER_CURRENT"}
 HUB_PORT_FEATURES = {
     0: "PORT_CONNECTION", 1: "PORT_ENABLE", 2: "PORT_SUSPEND",
     3: "PORT_OVER_CURRENT", 4: "PORT_RESET", 8: "PORT_POWER",
@@ -521,10 +522,18 @@ def _decode_string_descriptor(d: bytes) -> dict:
     try:
         return {"bLength": bL, "bDescriptorType": bT, "string": payload.decode("utf-16-le")}
     except UnicodeDecodeError:
-        n = len(payload) // 2
-        langs = list(struct.unpack_from(f"<{n}H", payload))
-        return {"bLength": bL, "bDescriptorType": bT,
-                "language_ids": [f"{l:#06x}" for l in langs]}
+        return _decode_langid_descriptor(d)
+
+
+def _decode_langid_descriptor(d: bytes) -> dict:
+    """String descriptor zero: a list of 16-bit LANGIDs, e.g. 04 03 09 04."""
+    if len(d) < 2:
+        return {"error": "truncated"}
+    bL, bT = d[0], d[1]
+    n = len(d[2:]) // 2
+    langs = struct.unpack_from(f"<{n}H", d, 2)
+    return {"bLength": bL, "bDescriptorType": bT,
+            "language_ids": [f"{l:#06x}" for l in langs]}
 
 
 _DESCRIPTOR_DECODERS = {
@@ -587,7 +596,9 @@ def _decode_hub(setup: dict, payload: bytes) -> dict:
         out["port"] = int(str(setup.get("wIndex", 0)), 0) & 0xFF
     if req in (0x01, 0x03):
         feat = int(str(setup.get("wValue", "0x0")), 0)
-        out["feature"] = HUB_PORT_FEATURES.get(feat, f"feature({feat})")
+        # Feature selectors are numbered separately for the hub and its ports.
+        names = HUB_PORT_FEATURES if recipient == "other" else HUB_FEATURES
+        out["feature"] = names.get(feat, f"feature({feat})")
     elif req == 0x00 and len(payload) >= 4:
         status, change = struct.unpack_from("<HH", payload)
         out["status"] = f"{status:#06x}"
@@ -606,9 +617,17 @@ def decode_content(setup: Optional[dict], payload: Optional[bytes]) -> Optional[
         return None
     if not payload:
         # Some control transfers carry all their meaning in the SETUP stage and
-        # have no data stage at all — hub SET_FEATURE/CLEAR_FEATURE (port power,
-        # port reset) are the common case worth naming.
+        # have no data stage at all — SET_ADDRESS, SET_CONFIGURATION, and hub
+        # SET_FEATURE/CLEAR_FEATURE (port power, port reset) are the common
+        # cases worth naming.
         req = setup.get("bRequest", 0)
+        if setup.get("type", "standard") == "standard":
+            if req == REQ_SET_ADDRESS:
+                return {"request": "SET_ADDRESS",
+                        "new_address": int(setup.get("wValue", "0x0"), 16)}
+            if req == REQ_SET_CONFIGURATION:
+                return {"request": "SET_CONFIGURATION",
+                        "value": int(setup.get("wValue", "0x0"), 16)}
         if (setup.get("type") == "class"
                 and setup.get("recipient", "device") in ("device", "other")
                 and req in HUB_REQUESTS):
@@ -624,12 +643,13 @@ def decode_content(setup: Optional[dict], payload: Optional[bytes]) -> Optional[
             dtype = (wval >> 8) & 0xFF
             dec   = _DESCRIPTOR_DECODERS.get(dtype)
             base  = {"descriptor_type": dtype, "descriptor_name": DESC.get(dtype, f"{dtype:#04x}")}
+            if dtype == 0x03 and (wval & 0xFF) == 0:
+                # String index 0 is the LANGID table, not UTF-16 text.
+                return {**base, **_decode_langid_descriptor(payload)}
             return {**base, **(dec(payload) if dec else {"raw": payload.hex()})}
-        if req == REQ_SET_ADDRESS:
-            return {"request": "SET_ADDRESS", "new_address": int(setup.get("wValue", "0x0"), 16)}
-        if req in (REQ_SET_CONFIGURATION, REQ_GET_CONFIGURATION):
-            return {"request": "SET_CONFIGURATION" if req == REQ_SET_CONFIGURATION else "GET_CONFIGURATION",
-                    "value": int(setup.get("wValue", "0x0"), 16)}
+        if req == REQ_GET_CONFIGURATION:
+            # The configuration value comes back in the one-byte data stage.
+            return {"request": "GET_CONFIGURATION", "value": payload[0]}
 
     elif kind == "class":
         if len(payload) in (31, 13):
@@ -698,8 +718,12 @@ class Filters:
         if self.phase_enum:
             if xfer.type != "control" or xfer.endp != 0:
                 return False
-            req = (xfer.setup or {}).get("bRequest", -1)
-            if req not in (REQ_GET_DESCRIPTOR, REQ_SET_ADDRESS, REQ_SET_CONFIGURATION):
+            setup = xfer.setup or {}
+            # Standard requests only: HID SET_REPORT is class request 0x09,
+            # the same code as SET_CONFIGURATION.
+            if (setup.get("type") != "standard"
+                    or setup.get("bRequest", -1) not in (
+                        REQ_GET_DESCRIPTOR, REQ_SET_ADDRESS, REQ_SET_CONFIGURATION)):
                 return False
         return True
 
@@ -757,13 +781,15 @@ def format_markdown(transfers: List[Transfer]) -> str:
         lines.append("|---|----------|------|-----|-----------|---------------------|")
         for x in control:
             s = x.setup or {}
-            req = s.get("bRequest", "?")
+            req = s.get("bRequest")
+            # No SETUP data packet was captured: there is no bRequest to print.
+            req_s = f"{req:#04x}" if isinstance(req, int) else "?"
             desc = ""
             if x.decoded:
                 dn = x.decoded.get("descriptor_name") or x.decoded.get("request") or x.decoded.get("class", "")
                 desc = dn
             lines.append(f"| {x.index} | {x.time_s:.4f} | {x.addr} | "
-                         f"{req:#04x} | {x.direction} | {desc} |")
+                         f"{req_s} | {x.direction} | {desc} |")
         lines.append("")
 
     if other:

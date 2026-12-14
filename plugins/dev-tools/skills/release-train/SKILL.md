@@ -177,9 +177,9 @@ is not in the release workflow), and `smoke` (with `--cli`, a smoke row's subcom
 `--help`). Exit 1 on any finding, except with `--update`, which reports findings and exits 0.
 
 On `CHANGED` rows: re-read the changed file, revise the sections the row says it feeds, and
-only then run `--update`, which rewrites the blob ids and the "Derived from commit" line and
-nothing else. Never run `--update` to make the check pass; that is how a profile becomes a
-description of last quarter's packaging with a fresh date on it.
+only then run `--update`, which rewrites the blob ids and the commit id in the "Derived from commit" line
+and nothing else. Never run `--update` to make the check pass; that is how a profile becomes a
+description of last quarter's packaging with a fresh commit id on it.
 
 `run` executes `check` first. `check` is also cheap enough for the project's CI or a pre-commit
 hook: a workflow edit that forgets the profile fails there, not in the next release.

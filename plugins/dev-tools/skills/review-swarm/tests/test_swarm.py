@@ -386,6 +386,27 @@ class DiffTests(SwarmCase):
         _, data = self.verify()
         self.assertNotIn("outside_diff", data["findings"][0])
 
+    def test_changed_lines_that_look_like_file_headers_stay_in_their_hunk(self):
+        # A removed SQL comment is "--- ..." in a diff and an added "++ ..."
+        # line is "+++ ...": both are hunk lines, not file headers.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("swarm_mod", SWARM)
+        swarm = importlib.util.module_from_spec(spec)
+        sys.modules["swarm_mod"] = swarm
+        spec.loader.exec_module(swarm)
+        patch = (
+            "diff --git a/q.sql b/q.sql\n--- a/q.sql\n+++ b/q.sql\n"
+            "@@ -1,3 +1,3 @@\n keep\n--- old password note\n+++ new password note\n tail\n"
+            "diff --git a/r.py b/r.py\n--- a/r.py\n+++ b/r.py\n"
+            "@@ -5 +5,2 @@\n-x\n+y\n+z\n"
+        )
+        self.assertEqual(
+            swarm.diff_files(patch),
+            {"q.sql": ["-- old password note", "++ new password note"],
+             "r.py": ["x", "y", "z"]},
+        )
+        self.assertEqual(swarm.diff_hunks(patch), {"q.sql": [(1, 3)], "r.py": [(5, 6)]})
+
 
 def patch_for(path, added, removed=()):
     """A one-hunk unified diff adding `added` lines (and removing `removed`) in `path`."""

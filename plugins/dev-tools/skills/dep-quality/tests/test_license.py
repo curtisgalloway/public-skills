@@ -83,6 +83,19 @@ class LicenseGateTest(unittest.TestCase):
         self.assertTrue(depscore.license_allowed("GPL-3.0", {"GPL-3.0"}))
         self.assertFalse(depscore.license_allowed("MIT", {"GPL-3.0"}))
 
+    def test_pyproject_marker_values_are_not_dependencies(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = pathlib.Path(tmp) / "pyproject.toml"
+            manifest.write_text(
+                "[project]\ndependencies = [\n"
+                "  \"requests[socks]>=2; python_version < '3.8'\",\n"
+                "  'pywin32; sys_platform == \"win32\"',\n"
+                "  \"numpy\",\n]\n")
+            self.assertEqual(
+                depscore.deps_from_manifest(str(manifest)),
+                ["pypi:requests", "pypi:pywin32", "pypi:numpy"])
+
 
 if __name__ == "__main__":
     unittest.main()

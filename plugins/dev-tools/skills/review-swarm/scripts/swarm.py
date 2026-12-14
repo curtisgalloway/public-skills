@@ -71,6 +71,34 @@ DEFAULT_SLACK = 3
 MERGE_SIMILARITY = 0.5
 _TOKEN = re.compile(r"[a-z0-9_]{3,}")
 _HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+_HUNK_COUNTS = re.compile(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
+
+
+def _diff_lines(patch: str):
+    """Yield (in_hunk, line) for each line of a unified diff.
+
+    Hunk bodies are counted down from the `@@` header, so a removed line whose
+    text starts with `-- ` (an SQL or Lua comment) or an added line starting
+    with `++ ` is a changed line, not a `--- `/`+++ ` file header.
+    """
+    old_left = new_left = 0
+    for line in patch.splitlines():
+        if old_left > 0 or new_left > 0:
+            mark = line[:1]
+            if mark == "\\":  # "\ No newline at end of file"
+                yield True, line
+                continue
+            if mark != "+":
+                old_left -= 1
+            if mark != "-":
+                new_left -= 1
+            yield True, line
+            continue
+        m = _HUNK_COUNTS.match(line)
+        if m:
+            old_left = 1 if m.group(1) is None else int(m.group(1))
+            new_left = 1 if m.group(2) is None else int(m.group(2))
+        yield False, line
 
 
 def norm(text: str) -> str:
@@ -148,7 +176,11 @@ def diff_files(patch: str) -> dict[str, list[str]]:
     files: dict[str, list[str]] = {}
     current: str | None = None
     old: str | None = None
-    for line in patch.splitlines():
+    for in_hunk, line in _diff_lines(patch):
+        if in_hunk:
+            if current is not None and line[:1] in "+-":
+                files[current].append(line[1:])
+            continue
         if line.startswith("--- "):
             src = line[4:].split("\t")[0].strip()
             old = None if src == "/dev/null" else src.removeprefix("a/")
@@ -159,10 +191,6 @@ def diff_files(patch: str) -> dict[str, list[str]]:
             if current is not None:
                 files.setdefault(current, [])
             continue
-        if current is None or line.startswith(("diff --git", "@@", "index ")):
-            continue
-        if line[:1] in "+-":
-            files[current].append(line[1:])
     return files
 
 
@@ -462,7 +490,9 @@ def diff_hunks(patch: str) -> dict[str, list[tuple[int, int]]]:
     """
     hunks: dict[str, list[tuple[int, int]]] = {}
     current: str | None = None
-    for line in patch.splitlines():
+    for in_hunk, line in _diff_lines(patch):
+        if in_hunk:
+            continue
         if line.startswith("+++ "):
             target = line[4:].split("\t")[0].strip()
             current = None if target == "/dev/null" else target.removeprefix("b/")
