@@ -381,9 +381,9 @@ Useful Wireshark filters for USB captures:
 
 | Filter | What it shows |
 |---|---|
-| `usb.transfer_type == 0x01` | Isochronous transfers |
-| `usb.transfer_type == 0x02` | Bulk transfers |
-| `usb.transfer_type == 0x03` | Interrupt transfers |
+| `usb.transfer_type == 0x00` | Isochronous transfers |
+| `usb.transfer_type == 0x03` | Bulk transfers |
+| `usb.transfer_type == 0x01` | Interrupt transfers |
 | `usb.bmRequestType` | Control transfers (setup packets) |
 | `usb.data_len > 0` | Packets with payload data |
 

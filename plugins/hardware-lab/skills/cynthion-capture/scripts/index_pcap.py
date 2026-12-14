@@ -253,7 +253,7 @@ def main():
         if args.manifest:
             manifest_path = os.path.join(args.manifest, "manifest.json")
             update_manifest(manifest_path, pcap_path, index)
-            print(f"  manifest updated: {manifest_path}")
+            print(f"  manifest updated: {manifest_path}", file=log)
 
 
 if __name__ == "__main__":

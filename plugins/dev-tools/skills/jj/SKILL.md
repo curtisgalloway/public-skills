@@ -58,7 +58,7 @@ jj's defaults assume a human with an editor and a pager. You are neither.
 | `git stash` | not needed — `jj new` |
 | `git rebase -i` to squash | `jj squash -u` (moves `@` into `@-`, keeps `@-`'s message) |
 | `git rebase -i` to split | `jj split -m "msg" <paths>` |
-| `git rebase --onto` | `jj rebase -r\|-s\|-b <rev> -d <dest>` |
+| `git rebase --onto` | `jj rebase -r\|-s\|-b <rev> -o <dest>` (`-d` before jj 0.36) |
 | `git reset --hard` | `jj undo`, or `jj op restore <op-id>` |
 | `git blame` | `jj file annotate <path>` |
 | `git fetch` / `git push` | `jj git fetch` / `jj git push` |
@@ -71,7 +71,7 @@ jj's defaults assume a human with an editor and a pager. You are neither.
 Bookmarks do not follow you. `jj new` on top of a bookmark leaves the bookmark pointing at the old commit.
 
 - Point one at a commit: `jj bookmark set <name> -r @-`. Before jj 0.48, moving a bookmark backwards needs `--allow-backwards`; from 0.48 it moves with a warning, so check `jj bookmark list` afterwards.
-- `jj git push` pushes tracked bookmarks. A bookmark not yet on the remote must be tracked first: `jj bookmark track <name> --remote=origin` (jj before 0.36: `jj git push --allow-new`, since removed). Push one specifically with `jj git push -b <name>`.
+- `jj git push` pushes tracked bookmarks. A bookmark not yet on the remote must be tracked first: `jj bookmark track <name> --remote=origin` (jj before 0.37: `jj git push --allow-new`, removed in 0.42). Push one specifically with `jj git push -b <name>`.
 - To get a change onto a throwaway PR branch: `jj git push -c @-` creates a bookmark named `push-<change-id>` and pushes it.
 - Prefer pushing `@-` over `@` — `@` is usually an empty in-progress change.
 - Updating an existing PR means rewriting the change, not stacking on it: `jj squash -u --into <change-id>` or `jj edit <change-id>`, then `jj bookmark set <name> -r <change-id>` and `jj git push`.
@@ -81,7 +81,7 @@ Bookmarks do not follow you. `jj new` on top of a bookmark leaves the bookmark p
 
 ```
 jj git fetch
-jj rebase -b @ -d main@origin
+jj rebase -b @ -o main@origin
 ```
 
 Remote bookmarks are addressed as `<name>@<remote>`. `-b` moves the whole local stack, `-s` a commit and its descendants, `-r` a single commit. Conflicts are recorded rather than stopping the rebase.

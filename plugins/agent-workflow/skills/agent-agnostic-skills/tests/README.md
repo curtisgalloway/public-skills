@@ -26,10 +26,10 @@ python3 -m unittest discover -s plugins/agent-workflow/skills/agent-agnostic-ski
   asks for, not a violation. Flagging placeholders would push people back toward
   real paths to quiet the tool, which is the opposite of the intent (and of this
   repo's privacy rules).
-- **`test_reference_implementation_is_clean`** — the clean-room scripts this
-  skill cites as worked examples are scanned on every run. A skill should not be
-  able to recommend code that fails its own check, so if a future edit
-  reintroduces a tool-name table or a lone harness path there, this goes red.
+- **`test_portable_fixture_is_clean`** — the portable fixture, which still names
+  `.claude` and `.gemini` paths in a ladder, must scan with zero findings. If a
+  future scanner change starts flagging the pattern the skill recommends, this
+  goes red.
 - **Both suppression forms** — `portability-ok` on a line and
   `portability-scan: intentional` in a file. Deliberate single-harness code must
   have a way to record the decision, or people will silence the scanner by

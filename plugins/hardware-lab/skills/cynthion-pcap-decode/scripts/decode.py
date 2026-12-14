@@ -82,6 +82,7 @@ HUB_REQUESTS = {
     0x09: "RESET_TT", 0x0A: "GET_TT_STATE", 0x0B: "STOP_TT",
 }
 
+HUB_FEATURES = {0: "C_HUB_LOCAL_POWER", 1: "C_HUB_OVER_CURRENT"}
 HUB_PORT_FEATURES = {
     0: "PORT_CONNECTION", 1: "PORT_ENABLE", 2: "PORT_SUSPEND",
     3: "PORT_OVER_CURRENT", 4: "PORT_RESET", 8: "PORT_POWER",
@@ -595,7 +596,9 @@ def _decode_hub(setup: dict, payload: bytes) -> dict:
         out["port"] = int(str(setup.get("wIndex", 0)), 0) & 0xFF
     if req in (0x01, 0x03):
         feat = int(str(setup.get("wValue", "0x0")), 0)
-        out["feature"] = HUB_PORT_FEATURES.get(feat, f"feature({feat})")
+        # Feature selectors are numbered separately for the hub and its ports.
+        names = HUB_PORT_FEATURES if recipient == "other" else HUB_FEATURES
+        out["feature"] = names.get(feat, f"feature({feat})")
     elif req == 0x00 and len(payload) >= 4:
         status, change = struct.unpack_from("<HH", payload)
         out["status"] = f"{status:#06x}"
@@ -715,8 +718,12 @@ class Filters:
         if self.phase_enum:
             if xfer.type != "control" or xfer.endp != 0:
                 return False
-            req = (xfer.setup or {}).get("bRequest", -1)
-            if req not in (REQ_GET_DESCRIPTOR, REQ_SET_ADDRESS, REQ_SET_CONFIGURATION):
+            setup = xfer.setup or {}
+            # Standard requests only: HID SET_REPORT is class request 0x09,
+            # the same code as SET_CONFIGURATION.
+            if (setup.get("type") != "standard"
+                    or setup.get("bRequest", -1) not in (
+                        REQ_GET_DESCRIPTOR, REQ_SET_ADDRESS, REQ_SET_CONFIGURATION)):
                 return False
         return True
 
@@ -774,13 +781,15 @@ def format_markdown(transfers: List[Transfer]) -> str:
         lines.append("|---|----------|------|-----|-----------|---------------------|")
         for x in control:
             s = x.setup or {}
-            req = s.get("bRequest", "?")
+            req = s.get("bRequest")
+            # No SETUP data packet was captured: there is no bRequest to print.
+            req_s = f"{req:#04x}" if isinstance(req, int) else "?"
             desc = ""
             if x.decoded:
                 dn = x.decoded.get("descriptor_name") or x.decoded.get("request") or x.decoded.get("class", "")
                 desc = dn
             lines.append(f"| {x.index} | {x.time_s:.4f} | {x.addr} | "
-                         f"{req:#04x} | {x.direction} | {desc} |")
+                         f"{req_s} | {x.direction} | {desc} |")
         lines.append("")
 
     if other:

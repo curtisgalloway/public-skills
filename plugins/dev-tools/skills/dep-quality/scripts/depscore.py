@@ -324,7 +324,8 @@ def score_package(spec, args, token):
     if repo_d and repo_d.get("license"):
         lic = repo_d["license"].get("spdx_id")
     lic = reg["license"] or lic
-    allow = set(args.licenses.split(",")) if args.licenses else DEFAULT_LICENSES
+    allow = ({s.strip() for s in args.licenses.split(",") if s.strip()}
+             if args.licenses else DEFAULT_LICENSES)
     if lic and lic != "NOASSERTION" and not license_allowed(lic, allow):
         gates.append(f"license '{lic}' not in allowlist")
     elif not lic or lic == "NOASSERTION":
@@ -555,8 +556,11 @@ def deps_from_manifest(path):
         # Quoted entries up to the list's closing bracket; a `]` inside a quoted
         # entry (an extra, `requests[socks]`) does not end the list.
         m = re.search(r'dependencies = \[((?:[^\]"\']|"[^"]*"|\'[^\']*\')*)\]', text)
-        deps = re.findall(r'["\']([A-Za-z0-9_.-]+)', m.group(1)) if m else []
-        return ["pypi:" + d for d in deps]
+        # Take each whole quoted entry, then its leading name, so a quoted value
+        # inside an environment marker (`; python_version < '3.8'`) is not a name.
+        entries = re.findall(r'"([^"]*)"|\'([^\']*)\'', m.group(1)) if m else []
+        names = (re.match(r"\s*([A-Za-z0-9_.-]+)", a or b) for a, b in entries)
+        return ["pypi:" + n.group(1) for n in names if n]
     raise SystemExit(f"unsupported manifest: {base}")
 
 # ------------------------------------------------------------------------ CLI

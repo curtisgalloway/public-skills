@@ -52,13 +52,15 @@ def _control_summary(transfers: List[dict]) -> List[str]:
         if xfer.get("type") != "control":
             continue
         setup = xfer.get("setup") or {}
-        req   = setup.get("bRequest", "?")
+        req   = setup.get("bRequest")
+        # A control transfer captured without its SETUP packet has no bRequest.
+        req_s = f"{req:#04x}" if isinstance(req, int) else "?"
         dec   = xfer.get("decoded") or {}
-        name  = dec.get("descriptor_name") or dec.get("request") or f"req={req:#04x}"
+        name  = dec.get("descriptor_name") or dec.get("request") or f"req={req_s}"
         key   = (req, name)
         if key not in seen_req:
             seen_req.add(key)
-            rows.append(f"| `{setup.get('bmRequestType', '?')}` | `{req:#04x}` | {setup.get('direction', '?')} | {name} |")
+            rows.append(f"| `{setup.get('bmRequestType', '?')}` | `{req_s}` | {setup.get('direction', '?')} | {name} |")
     return rows
 
 
