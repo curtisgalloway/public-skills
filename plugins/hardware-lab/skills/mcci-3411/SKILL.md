@@ -119,8 +119,8 @@ sessions that keep writing will lose the first character of the next command
 and get a confusing error:
 
 ```
-SHLL [/] # pversion
-pversion: command not found          ← "appversion" lost its leading "a"
+SHLL [/] # ppversion
+ppversion: command not found         ← "appversion" lost its leading "a"
 ```
 
 Send a single space to dismiss the pager before sending anything else.

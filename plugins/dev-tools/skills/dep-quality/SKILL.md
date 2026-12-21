@@ -31,7 +31,7 @@ Ecosystem prefixes: `cargo:`, `npm:`, `pypi:`. Anything else: use `--repo owner/
 
 Each package gets:
 
-- **GATE FAILURES** — hard rejections, no score. Archived repo, license
+- **GATE FAILURE** — hard rejections, no score. Archived repo, license
   outside the allowlist, or an unpatched critical advisory. A gated
   package is out regardless of how good the alternatives look.
 - **DFS score (0–10)** — weighted geometric mean of five components.

@@ -898,6 +898,9 @@ def arm_object(text: str, arm: str) -> dict | None:
 
 def cmd_collect(args: argparse.Namespace) -> int:
     run = Path(args.run).resolve()
+    if not run.is_dir():
+        print(f"missing precondition: run directory not found: {run}", file=sys.stderr)
+        return 3
     stream = Path(args.stream)
     if not stream.is_file():
         print(f"!!! ARM FAILED: {args.arm} — no output at {stream}", file=sys.stderr)

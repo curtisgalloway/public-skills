@@ -41,7 +41,8 @@ without this confirmation.
 | `cynthion-pcap-decode` | Decode a single pcap; required by this skill |
 
 `cynthion-pcap-decode` must be installed for the analysis scripts to work.
-They find it as a **sibling in the same skills tree** first — install the two
+Unless `CYNTHION_PCAP_DECODE_SCRIPTS` or `PUBLIC_SKILLS_REPO`
+(below) is set, they find it as a **sibling in the same skills tree** first — install the two
 together and no configuration is needed — and otherwise search the known skills
 roots under `$HOME` and the workspace: `~/.gemini/antigravity/skills/`,
 Antigravity plugin `skills/` directories, `<workspace>/.agents/skills/`, the

@@ -252,7 +252,7 @@ Its procedure is `references/runner.md` (`consult.py --runner` prints it).
 | Harness | Agent | Confinement |
 | --- | --- | --- |
 | Claude Code | `consult-runner` (as `agent-workflow:consult-runner` from the plugin), model `sonnet` | Bash only. A hook in the plugin manifest (`scripts/runner_guard.py`) denies the runner every command except `python3 <skill-dir>/scripts/consult.py ...`, with text passed in a single-quoted heredoc |
-| Codex | `agents/codex/consult-runner.toml`, model `gpt-6.1-sol` at low effort | Instructions only. A Codex custom agent inherits the parent's sandbox and approvals, and Codex's pre-tool-use hook input does not say which agent made the call (Codex docs, 2026-10-17) |
+| Codex | `agents/codex/consult-runner.toml`, model `gpt-6.2-sol` at low effort | Instructions only. A Codex custom agent inherits the parent's sandbox and approvals, and Codex's pre-tool-use hook input does not say which agent made the call (Codex docs, 2026-10-17) |
 
 Claude Code loads the agent and hook from the `agent-workflow` or `everything`
 plugin, not from a skill directory installed on its own. A subagent inherits the

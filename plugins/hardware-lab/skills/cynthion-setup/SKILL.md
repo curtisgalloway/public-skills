@@ -169,7 +169,7 @@ Without udev rules the Cynthion device is only accessible as root. The rules fil
 is bundled with the `cynthion` package:
 
 ```bash
-sudo cp ~/.local/share/uv/tools/cynthion/lib/python*/site-packages/cynthion/assets/54-cynthion.rules \
+sudo cp "$(uv tool dir)"/cynthion/lib/python*/site-packages/cynthion/assets/54-cynthion.rules \
     /etc/udev/rules.d/
 sudo udevadm control --reload-rules
 sudo udevadm trigger

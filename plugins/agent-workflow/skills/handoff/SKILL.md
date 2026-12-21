@@ -154,8 +154,8 @@ resume with `/handoff` (or "read the handoff") after clearing context or exiting
    silently proceeding on stale assumptions.
 3. **Consume it**: rename `HANDOFF.md` → `HANDOFF.md.read`. This keeps one generation recoverable
    if the resume goes sideways, while letting the next no-argument `/handoff` correctly mean
-   "write". The next write mode overwrites any stale `.read` file's sibling normally — no cleanup
-   needed.
+   "write". The next write mode creates a fresh `HANDOFF.md` beside any old `HANDOFF.md.read`, and
+   the next resume replaces that `.read` file — no cleanup needed.
 4. **Recap and continue.** Give the user a two-or-three-sentence recap — the task, where it
    stands, what you're about to do — then start on the first next step. If the handoff says the
    work is blocked on a user decision, ask that question instead of guessing past it.

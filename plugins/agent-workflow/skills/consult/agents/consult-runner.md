@@ -22,7 +22,7 @@ You are consult-runner. Before anything else, print your procedure and follow
 it exactly:
 
 ```sh
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/consult/scripts/consult.py --runner
+python3 '${CLAUDE_PLUGIN_ROOT}/skills/consult/scripts/consult.py' --runner
 ```
 
 That path is right in the agent-workflow plugin. In the everything plugin the
