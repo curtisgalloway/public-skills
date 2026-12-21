@@ -109,7 +109,7 @@ packetry --test-cynthion
 ### 3. Capture traffic
 
 1. In Packetry, click **Start** (or the record button) to begin capture.
-2. Plug in or activate the USB device connected to the TARGET port.
+2. Plug in or activate the USB device connected to the TARGET A port.
 3. Interact with the device to generate traffic.
 4. Click **Stop** when done.
 
@@ -410,7 +410,7 @@ cynthion update
 
 **Packetry shows no capture data**
 - Confirm the analyzer bitstream is loaded (`cynthion info` → `Bitstream: USB Analyzer`)
-- Check that the TARGET cable is connected to the device under test
+- Check that the TARGET A cable is connected to the device under test
 - Verify the device under test is powered and enumerating
 
 **Headless capture: "No Cynthion USB Analyzer found"**

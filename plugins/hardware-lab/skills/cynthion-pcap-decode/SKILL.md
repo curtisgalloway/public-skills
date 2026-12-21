@@ -40,8 +40,8 @@ python3 --version               # 3.8+ (stdlib only — no extra packages)
 
 A native Python fallback is included for environments where tshark cannot be
 installed; it covers packets → transactions → transfers and standard
-descriptors but is best-effort. Force it with `--native` if needed. For
-anything beyond a smoke test, install tshark.
+descriptors but is best-effort. Force it with `--native` if needed; it reads
+classic pcap only, not pcapng. For anything beyond a smoke test, install tshark.
 
 ## Quick start
 

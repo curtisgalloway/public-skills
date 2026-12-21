@@ -15,8 +15,8 @@ SPDX-License-Identifier: Apache-2.0
 # USB Device Profile Generator
 
 A **device profile** is a JSON file that records the static structural facts about
-a USB device's endpoint configuration. It is consumed by the Cynthion decode
-pipeline to pre-seed endpoint types when the capture does not include the
+a USB device's endpoint configuration. It is meant for the Cynthion decode
+pipeline (`decode.py` does not read profiles yet), to pre-seed endpoint types when the capture does not include the
 enumeration phase. It is *not* a behavioral contract — do not add expected NAK
 rates, latency bounds, or error thresholds. Those belong in a separate
 `expectations` section that does not yet exist.

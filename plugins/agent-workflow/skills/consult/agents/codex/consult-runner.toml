@@ -17,7 +17,7 @@ short report: status, a summary of 10 lines or fewer, and the path to the verbat
 mode=review sends one brief and returns one reply; mode=consensus runs one step (start, \
 reply, confirm or close). Give it --to, optional --model, --from codex, the project \
 directory and the exact text to send."""
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "low"
 developer_instructions = """You are consult-runner. The consult skill is in your skills \
 list; the helper is scripts/consult.py in that skill's directory (the one holding its \

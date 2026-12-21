@@ -171,7 +171,8 @@ These pull in opposite directions and both are right:
 - **The enforcement path fails closed.** When you have matched something forbidden, deny — and pick
   the mechanism every harness treats as a block (a non-zero exit is the widely-shared one).
 - **The tool's own error path fails open.** Malformed input, an unreadable policy file, a logging
-  failure: allow, silently. A hook that blocks because it couldn't parse its own configuration
+  failure: allow, without a warning, and still print the explicit allow where the harness requires
+  one (see above). A hook that blocks because it couldn't parse its own configuration
   wedges every session in the workspace.
 
 Write both properties down as tests, because each one looks like a bug to someone who only knows
@@ -274,7 +275,7 @@ strict about what it recommends.
 ## The mechanical check
 
 ```
-python3 scripts/portability_scan.py skills/<name>/
+python3 <skill-dir>/scripts/portability_scan.py <path/to/skill>/
 ```
 
 It flags single-harness paths, single-harness environment variables, brand context files named

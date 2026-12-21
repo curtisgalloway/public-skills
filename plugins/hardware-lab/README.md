@@ -41,7 +41,7 @@ skills. Installing both loads every skill twice.
 ## Requirements
 
 A Unix-like shell. The Cynthion skills need the Cynthion hardware and the tools
-`cynthion-setup` installs; `mcci-3411` needs the MCCI device and `usbiotest`; `bus-pirate`,
+`cynthion-setup` installs; `mcci-3411` needs the MCCI device, `usbiotest`, and `pyserial`; `bus-pirate`,
 `siglent-scope` and `owon-dc-load` need only the instrument, on a serial port or the
 network; `fnirsi-dps-150` also needs `uv` or `pyserial`.
 
@@ -70,8 +70,8 @@ The four Cynthion skills form one pipeline and hand off to each other by name:
 
 **`usb-device-profile`** feeds the pipeline from the other side. It reads a device's driver
 source and writes a device-profile JSON (endpoint transfer types, directions, max packet sizes
-per configuration), so the decoder can type endpoints when the enumeration traffic was not
-captured.
+per configuration), for a decoder to type endpoints when the enumeration traffic was not
+captured (`decode.py` does not read profiles yet).
 
 ### How the scripts find each other
 
