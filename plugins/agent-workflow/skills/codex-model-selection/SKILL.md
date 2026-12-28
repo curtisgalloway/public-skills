@@ -17,7 +17,7 @@ SPDX-License-Identifier: Apache-2.0
 - *Speed mode*: a processing-speed choice, separate from model and reasoning effort.
 - *Subagent*: a separate agent session assigned part of the work.
 
-See the repository [glossary](../../../../GLOSSARY.md) for shared terms.
+See the repository [glossary](https://github.com/curtisgalloway/public-skills/blob/main/GLOSSARY.md) for shared terms.
 
 - **Last reviewed:** 2026-11-19
 - **Covers:** `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6.1-terra`, and `gpt-6-luna` in Codex,

@@ -1,7 +1,7 @@
 {
   "name": "agent-workflow",
-  "version": "2026.1221.0",
-  "description": "Working with a coding agent over time: session learning and teaching summaries, handoffs, transcript access, loop safety (intern-mode), design partnership, harness-agnostic skill authoring, and Google Docs review rounds.",
+  "version": "2026.1228.0",
+  "description": "Working with a coding agent over time: design partnership, consulting other agents, project planning and milestone orchestration, model selection and quota routing, cheap-model git and test-run delegation, lab notebooks, handoffs, session learning and teaching summaries, loop safety (intern-mode), harness-agnostic skill authoring, and Google Docs review rounds.",
   "author": {
     "name": "curtisgalloway",
     "url": "https://github.com/curtisgalloway"

@@ -31,7 +31,7 @@ skill picks the cheapest way to get those three lines.
 - *Inner loop*: running the same command again after a small change, where you already know
   what its output looks like.
 
-See the repository [glossary](../../../../GLOSSARY.md) for shared terms.
+See the repository [glossary](https://github.com/curtisgalloway/public-skills/blob/main/GLOSSARY.md) for shared terms.
 
 ## Pick a route
 

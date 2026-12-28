@@ -19,10 +19,10 @@ and API of the finalists before choosing.
 
 ```bash
 export GITHUB_TOKEN=...   # fine-grained, read-only public access; required in practice
-python3 scripts/depscore.py cargo:serde npm:express pypi:requests
-python3 scripts/depscore.py --repo rust-lang/regex        # score a repo directly
-python3 scripts/depscore.py --manifest path/to/Cargo.toml # score all direct deps
-python3 scripts/depscore.py --json cargo:serde            # machine-readable output
+python3 <skill-dir>/scripts/depscore.py cargo:serde npm:express pypi:requests
+python3 <skill-dir>/scripts/depscore.py --repo rust-lang/regex        # score a repo directly
+python3 <skill-dir>/scripts/depscore.py --manifest path/to/Cargo.toml # score all direct deps
+python3 <skill-dir>/scripts/depscore.py --json cargo:serde            # machine-readable output
 ```
 
 Ecosystem prefixes: `cargo:`, `npm:`, `pypi:`. Anything else: use `--repo owner/name`.

@@ -29,7 +29,7 @@ main agent writes a precise brief and reads a short report.
   model.
 - *Brief*: the message the main agent sends the runner, in the shape below.
 
-See the repository [glossary](../../../../GLOSSARY.md) for shared terms.
+See the repository [glossary](https://github.com/curtisgalloway/public-skills/blob/main/GLOSSARY.md) for shared terms.
 
 ## When to delegate
 

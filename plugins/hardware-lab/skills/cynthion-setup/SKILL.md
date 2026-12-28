@@ -18,7 +18,7 @@ a new machine. Covers all platforms (macOS, Linux, Windows).
 - "set up Cynthion"
 - "install Cynthion software"
 - "Cynthion setup"
-- `/cynthion-setup`
+- `/cynthion-setup` (`/hardware-lab:cynthion-setup` when installed as a Claude Code plugin)
 
 ## What this skill installs
 

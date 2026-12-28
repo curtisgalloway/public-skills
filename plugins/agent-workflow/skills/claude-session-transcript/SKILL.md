@@ -88,9 +88,13 @@ Inside prompt content, strip these wrapper tags and their contents — they are 
 
 - `<system-reminder>...</system-reminder>`
 - `<ide_selection>...</ide_selection>`
-- `<command-stdout>...</command-stdout>`
-- `<command-stderr>...</command-stderr>`
+- `<local-command-stdout>...</local-command-stdout>`
+- `<local-command-stderr>...</local-command-stderr>`
 - `<command-name>...</command-name>`
+- `<command-message>...</command-message>`
+
+`<command-args>...</command-args>` is the exception: drop the tags but keep the contents, which
+are what the user typed after the command name.
 
 What remains after stripping is the user's actual text.
 
@@ -135,6 +139,11 @@ or if (regardless of `isMeta`) it matches one of these injected shapes:
 | `compact_summary` | starts with `This session is being continued from a previous conversation` | compaction continuation |
 | `interrupted` | contains `request interrupted by user` | the user hit ESC |
 | `cmd_stub` | has a `<command-name>` but no human body after tag-strip | `/clear`, `/exit`, … |
+
+Newer builds also record an `origin` object on some injected events. In Claude Code 2.1.358 a
+scheduled run's prompt has `origin.kind: "task-notification"` with
+`subkind: "scheduled-trigger"`, no `isMeta`, and no wrapper text, so none of the patterns above
+catch it. Check `origin` where it is present.
 
 A genuine human prompt is then either `interactive` (not `isMeta`) or
 `programmatic` (substantive but `isMeta` — keep it, tag it). **Expect to tune the

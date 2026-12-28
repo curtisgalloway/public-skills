@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 A **thread** is one saved Codex chat. Its ID identifies the conversation even if another
 chat starts in the same project. The **app server** is the interface clients use to read
-that history. See the [glossary](../../../../../GLOSSARY.md).
+that history. See the [glossary](https://github.com/curtisgalloway/public-skills/blob/main/GLOSSARY.md).
 
 Select the harness that owns the requested session.
 For the current session, use the ID supplied by the calling chat, CLI, or hook. If that

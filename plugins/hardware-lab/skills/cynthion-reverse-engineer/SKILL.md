@@ -56,7 +56,7 @@ wherever your agent installed it.
 
 ## Prerequisites
 
-- Cynthion hardware set up (run `/cynthion-setup` if needed)
+- Cynthion hardware set up (use the `cynthion-setup` skill if needed)
 - `cynthion-pcap-decode` skill installed
 - Python 3.8+ (stdlib only for analysis scripts)
 - `tshark` recommended for pcap decoding (see `cynthion-pcap-decode`)
