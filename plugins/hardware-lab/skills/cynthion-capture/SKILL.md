@@ -27,6 +27,9 @@ traffic to a pcap file or live in the Packetry GUI.
 - "rotate capture files" / "split capture into segments"
 - "index a pcap" / "build a device index"
 
+Paths starting `scripts/` or `../` below are relative to this skill's directory, not the
+working directory.
+
 ## Prerequisites
 
 ### Hardware

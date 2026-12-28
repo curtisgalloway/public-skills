@@ -9,6 +9,11 @@ Sources, in order:
   2. Fallback: Claude Code's cache in ~/.claude.json
      (cachedUsageUtilization.utilization), stale but offline.
 
+With CLAUDE_CONFIG_DIR set, both files are read from that directory, so the
+reading is for that directory's account. The macOS Keychain is skipped then:
+Claude Code keys the entry to the directory under an undocumented name, and the
+default entry may belong to another account.
+
 Pools come from the response's limits[] list:
   kind "session"        -> the 5-hour window
   kind "weekly_all"     -> the general weekly limit
@@ -31,9 +36,20 @@ HOME = os.path.expanduser("~")
 KIND_NAMES = {"session": "5-hour", "weekly_all": "weekly"}
 
 
+def credentials_path():
+    root = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(HOME, ".claude")
+    return os.path.join(root, ".credentials.json")
+
+
+def cache_path():
+    # By default this file sits beside ~/.claude, not inside it.
+    return os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or HOME, ".claude.json")
+
+
 def get_token():
-    # macOS Keychain (Claude Code stores credentials here on a Mac)
-    if sys.platform == "darwin":
+    # macOS Keychain (Claude Code stores credentials here on a Mac). The default
+    # entry is for the default directory only; see the module docstring.
+    if sys.platform == "darwin" and not os.environ.get("CLAUDE_CONFIG_DIR"):
         try:
             raw = subprocess.run(
                 ["/usr/bin/security", "find-generic-password",
@@ -46,7 +62,7 @@ def get_token():
             pass
     # Linux, or a Mac without a Keychain entry
     try:
-        with open(os.path.join(HOME, ".claude", ".credentials.json")) as f:
+        with open(credentials_path()) as f:
             return json.load(f)["claudeAiOauth"]["accessToken"]
     except Exception:
         return None
@@ -63,7 +79,7 @@ def fetch_live(token):
 
 
 def read_cache():
-    with open(os.path.join(HOME, ".claude.json")) as f:
+    with open(cache_path()) as f:
         return json.load(f)["cachedUsageUtilization"]["utilization"]
 
 
@@ -124,7 +140,7 @@ def main(argv):
             print("no Claude Code OAuth token found", file=sys.stderr)
     if data is None:
         try:
-            data, source = read_cache(), "cache (~/.claude.json, may be stale)"
+            data, source = read_cache(), "cache (.claude.json, may be stale)"
         except Exception as e:
             print(f"no cached usage either: {e}", file=sys.stderr)
             return 2

@@ -52,6 +52,55 @@ class ClaudePoolsTest(unittest.TestCase):
         self.assertEqual(claude_usage.pools(data)[0]["pool"], "monthly_all")
 
 
+class ClaudeConfigDirTest(unittest.TestCase):
+    """CLAUDE_CONFIG_DIR selects the account, so the default one is never read."""
+
+    def setUp(self):
+        self.home = tempfile.TemporaryDirectory()
+        self.addCleanup(self.home.cleanup)
+        self.custom = os.path.join(self.home.name, "work")
+        self.write(os.path.join(self.home.name, ".claude", ".credentials.json"),
+                   {"claudeAiOauth": {"accessToken": "default"}})
+        self.write(os.path.join(self.home.name, ".claude.json"),
+                   {"cachedUsageUtilization": {"utilization": {"from": "default"}}})
+        for patch in (
+            mock.patch.object(claude_usage, "HOME", self.home.name),
+            mock.patch.object(claude_usage.sys, "platform", "linux"),
+            mock.patch.dict(os.environ),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+        os.environ.pop("CLAUDE_CONFIG_DIR", None)
+
+    @staticmethod
+    def write(path, data):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+
+    def test_default_locations(self):
+        self.assertEqual(claude_usage.get_token(), "default")
+        self.assertEqual(claude_usage.read_cache(), {"from": "default"})
+
+    def test_custom_directory(self):
+        self.write(os.path.join(self.custom, ".credentials.json"),
+                   {"claudeAiOauth": {"accessToken": "work"}})
+        self.write(os.path.join(self.custom, ".claude.json"),
+                   {"cachedUsageUtilization": {"utilization": {"from": "work"}}})
+        os.environ["CLAUDE_CONFIG_DIR"] = self.custom
+        self.assertEqual(claude_usage.get_token(), "work")
+        self.assertEqual(claude_usage.read_cache(), {"from": "work"})
+
+    def test_custom_directory_never_falls_back_to_the_default_account(self):
+        os.environ["CLAUDE_CONFIG_DIR"] = self.custom
+        with mock.patch.object(claude_usage.sys, "platform", "darwin"), \
+                mock.patch.object(claude_usage.subprocess, "run") as run:
+            self.assertIsNone(claude_usage.get_token())
+        run.assert_not_called()
+        with self.assertRaises(OSError):
+            claude_usage.read_cache()
+
+
 class CodexRecordTest(unittest.TestCase):
 
     def setUp(self):

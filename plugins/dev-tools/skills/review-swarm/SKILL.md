@@ -255,6 +255,10 @@ while :; do
 done
 ```
 
+Run the loop as a background command where the harness has one. In Claude Code a foreground
+shell call stops after 2 minutes by default and 10 at most, short of this deadline, so set
+`run_in_background` and a `timeout` above 15 minutes.
+
 When the loop exits on the deadline, stop every arm still running (the harness's task-stop
 tool) and continue. Do not extend the deadline once; an arm that needed 20 minutes will need 40.
 

@@ -88,7 +88,8 @@ No driver install is needed on Linux or macOS; the in-box FTDI VCP driver
 handles it. On Windows, install the FTDI VCP driver if the port does not
 appear.
 
-The bundled helper does the channel-B selection for you:
+The bundled helper does the channel-B selection for you (`scripts/` paths here and below are
+relative to this skill's directory):
 
 ```bash
 uv run --with pyserial python3 scripts/mcci3411.py ports

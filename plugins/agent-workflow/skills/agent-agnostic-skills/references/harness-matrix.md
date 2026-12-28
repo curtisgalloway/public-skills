@@ -118,7 +118,8 @@ The desktop `spawn_agent` surface requires a fresh context for an override.
 Antigravity's `commandExecutionPolicy: sandbox` and `inheritMcp: false` are the two fields that
 actually remove capability rather than merely narrowing a list.
 
-**An unmapped or misspelled tool name in `tools:` is dropped silently.** Confirm the vocabulary
+**An unmapped or misspelled tool name in `tools:` can be dropped silently.** Claude Code reports an
+error only when no entry in the list resolves (docs checked 2026-12-28). Confirm the vocabulary
 against your build; a silently dropped entry is either a tool you thought you'd removed or one you
 thought you had.
 

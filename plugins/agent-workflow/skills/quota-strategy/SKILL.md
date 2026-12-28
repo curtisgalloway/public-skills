@@ -33,7 +33,7 @@ already load this skill.
 - *Home provider*: the provider running the orchestrator, Claude or Codex. An external
   implementer on that same provider still consumes its allowance.
 
-See the repository [glossary](../../../../GLOSSARY.md) for shared terms.
+See the repository [glossary](https://github.com/curtisgalloway/public-skills/blob/main/GLOSSARY.md) for shared terms.
 
 **Needs:** Python 3.9+ and usage access for each provider the run will use. Claude readings
 use a logged-in Claude Code. Codex readings use a logged-in Codex CLI or local Codex session
@@ -59,7 +59,8 @@ window, only a weekly one.
 (`api.anthropic.com/api/oauth/usage`, undocumented), authenticating with Claude Code's own OAuth
 token (the Keychain on macOS, `~/.claude/.credentials.json` on Linux). If that fails, it falls back <!-- portability-ok: Claude-only credential adapter. -->
 to Claude Code's cache in `~/.claude.json`, which may be stale; every line says which source it
-used. Exit 0 is a reading, 1 is a missing `--model` limit, 2 is no token and no cache.
+used. When `CLAUDE_CONFIG_DIR` is set, it reads both files from that directory and skips the
+Keychain, so on a Mac expect a cached reading. Exit 0 is a reading, 1 is a missing `--model` limit, 2 is no token and no cache.
 
 **From Codex, expect its approval reviewer to stop this.** Reading another product's login
 (the Keychain item, or the credentials file) and sending it over the network is what
