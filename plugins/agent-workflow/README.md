@@ -85,12 +85,11 @@ skills. Installing both loads every skill twice.
   sums `agy` and Muse session logs, and
   optionally a Google Cloud project's Vertex AI token count. Triggers on "stretch my quota",
   "how many tokens did that use", or "run this overnight".
-- **`claude-model-selection`** — pick Opus 5.5 or Fable 5.1 for a session, subagent, or
-  scheduled run: identify the billing mode (capped subscription, a plan where Fable bills
-  usage credits, or API), route by task type, and escalate after a set number of failed Opus
-  attempts. Pool checks go through `quota-strategy`'s `claude_usage.py`. Carries a
-  last-reviewed date and flags itself as stale when newer models ship. Triggers on "Opus or
-  Fable?" or "which Claude model should I use".
+- **`claude-model-selection`** — choose a model, effort and speed for a session, subagent,
+  scheduled run or API job. Start complex coding on Opus 5.6, use Sonnet 5.6 for bounded
+  changes and Haiku 5.5 for simple tasks at volume, and consider Fable 5.2 when
+  higher-effort Opus falls short. Check billing and `quota-strategy` before escalating.
+  Triggers on "Opus or Fable?", "which Claude model should I use?" or "should I use fast mode?".
 - **`codex-model-selection`** — pick GPT-6.2 Sol for general coding, GPT-6.2 Astra
   for demanding work, GPT-6.1 Terra for visual tasks, or GPT-6 Luna for a cheap command runner. Separates included allowances, paid credits, and API
   billing; selects reasoning effort and speed; and escalates on failed verification. Reuses

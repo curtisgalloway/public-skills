@@ -1,6 +1,11 @@
 ---
 name: claude-model-selection
-description: Choose between Claude Opus 5.5 and Fable 5.1 for a session, subagent, or scheduled run, accounting for the billing mode (Pro, Max, Team or Enterprise seat, or API) and deciding when to escalate from one to the other. Use when the user asks "Opus or Fable?", "which Claude model should I use for this", "is this worth Fable", "should I escalate", or when picking a model for a subagent, overnight run, or API job.
+description: >-
+  Choose a Claude model, effort and speed for a session, subagent, overnight
+  run or API job. Check subscription limits, usage credits and API cost before
+  escalating. Use for "Opus or Fable?", "which Claude model should I use?",
+  "is this worth Fable?", "can Sonnet or Haiku handle this?", "should I raise
+  effort?" or "should I use fast mode?"
 ---
 
 <!--
@@ -8,206 +13,294 @@ SPDX-FileCopyrightText: 2026 contributors
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Claude model selection: Opus 5.5 vs Fable 5.1
+# Claude model selection
 
-- **Last reviewed:** 2026-10-09
-- **Covers:** `claude-opus-5-5`, `claude-fable-5-1`
-- **Not covered:** Sonnet 5.5, Haiku 5.5 (not yet analyzed). Codex and Gemini models belong in
-  their own skills.
+**Last reviewed** 2026-12-28
 
-Each number below is tagged per the shared
-[recommendation contract](../quota-strategy/references/model-recommendation.md):
-**[published]** Anthropic states it, **[derived]** arithmetic on tagged inputs,
-**[estimate]** third-party testing. Untagged rules are this skill's **[policy]**.
+**Covers** — **[published]** [Current models][models] include Opus 5.6, Fable 5.2,
+Sonnet 5.6 and Haiku 5.5. Track restricted Mythos 5.2 for freshness only ([access][choose]).
 
-- **Output:** exact model ID, effort, billing mode, rationale, verification, and the
-  escalate/stop condition, as the contract lists them. State unknown access or billing.
-- A recommendation does not launch work, switch the session, change defaults, or approve
-  extra spending.
+**[policy]** Start complex coding on Opus at medium effort and standard speed.
+Use Sonnet for well-defined changes and Haiku for simple, checkable work at volume.
+Reserve Fable for demanding reasoning where better results justify the cost. First
+establish which choices the account, budget and user allow.
 
-This skill decides *which model suits the task*. Reading usage pools and deciding whether
-there is room to spend is the job of the `quota-strategy` skill in this plugin; this skill calls
-its script rather than keeping its own thresholds.
+**Inputs** — Task, acceptance check, client and provider, billing account and seat,
+available models, time and spend limits, supervision and prior failures. Give a
+conditional answer if a fact is missing. No CLI is required for general advice.
 
-*Provenance:* a `model-selection` skill may also appear under the `anthropic-skills`
-namespace. That namespace holds skills synced from the user's claude.ai account; it does
-not mark Anthropic authorship. The copy reviewed on 2026-11-06 was an earlier,
-single-plan draft of this skill (same steps and tags, one hardcoded plan), not an
-upstream counterpart. Keep one of the two installed, not both.
+**Output** — Follow the [recommendation contract](../quota-strategy/references/model-recommendation.md).
+State each field or mark it unknown.
 
-## Step 0: Staleness check (run every time)
+- **Model** — Exact ID on this provider. Distinguish the proposed ID from any observed fallback.
+- **Effort and speed** — Give both explicitly where supported.
+- **Billing mode** — Included plan, usage credits, API or provider billing, and how verified.
+- **Rationale** — Cite the tagged evidence and the task constraint that decides the choice.
+- **Verification** — Name the test, reference, measurement or reviewer that decides acceptance.
+- **Escalate or stop** — Give both a specific trigger for changing course and a stopping condition.
 
-1. Compare **Covers** with the models available now: the session's model list, the system
-   prompt, or the models overview at https://docs.claude.com.
-2. The guide is stale if either is true:
-   - A newer Opus, Fable, Mythos, Sonnet, or Haiku version exists.
-   - **Last reviewed** is more than 60 days ago.
-3. If it is stale, start the reply with one line: `claude-model-selection guide is stale:
-   <reason>`. Then apply the rules below and label the recommendation provisional.
-4. Do not rewrite the rules yourself. Updating is the user's call.
+**[policy]** Advice alone never authorizes launching work, switching models, changing
+settings, consuming a reset or spending credits. Honor existing user instructions and
+spending authorizations. Leave defaults alone.
 
-## Step 1: Identify the billing mode
+Use exactly one tag per number or routing claim. **[published]** means Anthropic
+states it in the named source. **[derived]** shows arithmetic on tagged inputs.
+**[estimate]** gives a test, source and limitations. Calculations using estimates
+stay estimates. **[policy]** marks recommendations, including all untagged rules.
+A tag introducing a table covers its rows.
 
-Work this out before choosing a model. The deciding factor differs by mode.
+## Check freshness every time
 
-| Signal | Billing mode |
+**[policy]** Compare Covers with the [catalog][models] and the client's actual list.
+Check the relevant plan, price, effort and speed sources if the decision depends on
+them. A newer Opus, Fable, Sonnet, Haiku or Mythos release, a material change, or
+more than 60 days since review makes this guide stale. If stale, begin with
+`claude-model-selection guide is stale: <reason>` and label the recommendation
+provisional. If current facts cannot be checked, say which ones are unverified.
+Prefer current primary evidence. Leave revisions to the owner.
+
+**[published]** [Claude Code][code] recommends v2.1.354 or later for Opus and
+Sonnet 5.6. Fable 5.2 requires v2.1.321 or later. Aliases vary by provider and
+settings. Enterprise can default to Opus 5.5, and the apps gateway's `fable`
+can resolve to Fable 5. [Claude Code][code] may also change models after an access
+failure or a safety flag, including for subagents.
+
+Check version, allowlist, data retention requirements and the resolved model.
+Use the provider's ID or deployment mapping. Report automatic fallback and
+attribute the result to the model that actually ran.
+
+## Establish who pays and what is eligible
+
+**[published]** [Claude Code's `/status`][fast] shows the login method or API key row.
+An [API key][signin] can override a plan login. With plan authentication,
+[the Agent SDK and `claude -p`][sdk] can draw on subscription limits. With a linked
+Console key, eligible Max, Ultra and Team runs can draw on [monthly API credits][monthly].
+Those credits are separate from plan overage credits and exclude interactive
+Claude Code. Purchased Console credit or auto-reload can take over when they run out.
+
+Confirm the actual job's account and provider, including scheduled jobs. Never
+print credentials. If unknown, name the missing fact and withhold paid or
+unattended assignments.
+
+**[published]** Standard-speed access under [plan rules][plans], the
+[Opus and Sonnet release][release] and [usage credit terms][credits] follows this table.
+
+| Billing arrangement | What applies |
 |---|---|
-| claude.ai, the desktop app, or Claude Code signed in with a Max plan, a Team premium seat, or an Enterprise seat-based premium seat (`/status` shows the plan) | **Capped subscription** (Step 2a) |
-| Signed in with Pro, a Team standard seat, or an Enterprise seat-based standard seat | **Subscription without Fable** (Step 2b) |
-| `ANTHROPIC_API_KEY` set, a Console API key, Agent SDK scripts, Bedrock or Vertex, third-party harnesses, usage-based Enterprise | **API** (Step 2c) |
-| Capped subscription, but Fable's cap is used up and work continues on Fable | **Usage credits at API rates** (treat as API) |
+| Max, Ultra, Team premium, legacy seat-based Enterprise premium | All Fable versions together can use up to 50% of the regular weekly allowance. Fable consumes it faster. After the cap, continuing on Fable requires usage credits. |
+| Pro, Team standard, legacy seat-based Enterprise standard | Fable uses usage credits from the first token, subject to organization controls. |
+| Free Claude app | Sonnet 5.6 is the default. Fable is unavailable. |
+| Usage-based Enterprise or direct API | Fable is metered at API rates, subject to account terms. |
 
-To confirm, run `python3 <skill-dir>/../quota-strategy/scripts/claude_usage.py --model fable`.
-Exit 0 lists a scoped Fable pool, so the plan caps Fable (Step 2a). Exit 1 means no Fable pool:
-Fable either bills usage credits from the first token or is not on the plan (Step 2b). Exit 2
-means no reading; ask the user which plan they are on.
+**[published]** [Pro and Max][signin] have shared five-hour and weekly limits across
+Claude and Claude Code. [Verified Ultra][ultra] has weekly limits without a five-hour
+window. Unverified Ultra has a temporary limit. With [usage credits][credits]
+enabled, exhausting an applicable pool can trigger API-rate billing. In
+[noninteractive Claude Code][code], a billable Fable request can spend credits
+without prompting, including in SDK clients without a consent prompt.
 
-**Gotcha:** if `ANTHROPIC_API_KEY` is set in the shell, Claude Code may bill the API instead of
-the plan. Check `/status` before long runs.
+**[published]** Under the [holiday offer][holiday], eligible plan usage, including
+included Fable usage, counts at half weight through 2027-01-03 at 4 pm PT.
+It excludes API and usage credits. The Pro and Team standard [Fable trial][offers]
+ended 2026-11-16. Eligible unused Fable launch resets expire 2027-03-08 at
+11:59 pm PT.
 
-## Step 2a: Capped subscription (Max, Team premium, Enterprise premium)
+If only Fable's cap is exhausted, consider an eligible included model. A change
+of model cannot restore a shared allowance. For cloud providers check the specific
+contract, deployment and region. Use promotions only if visible and unexpired.
+Never double the displayed balance or infer a quota multiplier from API prices,
+an effort label or a short trial.
 
-The constraint is **the weekly pool, not dollars**. A token costs nothing extra until a limit is
-hit. The thing to protect is running out mid-week or mid-run.
+### Check capacity before assigning or escalating
 
-Facts:
-- **[published]** On these seats Fable may use **at most 50% of the weekly limit**. It comes out
-  of the same pool as every other model; it is not a bonus on top.
-- **[published]** Fable **uses the pool faster** than other Claude models. Anthropic does not
-  publish the ratio.
-- **[derived]** The burn ratio is about 2.5× Opus per token, assuming it tracks API list prices
-  (Step 2c).
-- **[derived]** Combined with the cap (50% ÷ 2.5), the most Fable work in a week is about **1/5 of an
-  all-Opus week**.
-- **[published]** A rolling 5-hour window applies on top of the weekly limit.
-- **[published]** The effort picker labels max effort as **4× or more usage**.
-- **[derived]** So Opus at max effort (4×) can burn about as fast as Fable at high effort. Escalating
-  from Opus-max to Fable-high costs less extra than the per-token ratio suggests.
-- **[published]** Fable's default effort is high in Claude Code but medium on claude.ai and in the
-  desktop app.
+**[policy]** For included usage, defer to [quota-strategy](../quota-strategy/SKILL.md)
+at each work boundary, including its freshness, orchestrator reserve, implementer
+and retry rules. Use the active account's `/usage` or Settings → Usage. Where
+authorized, the sibling helper needs Python 3.9+ and a signed-in Claude Code.
+Replace `<skill-dir>` with this skill's directory. Use the first command for
+all pools or the second to check specifically for a Fable scope.
 
-Rules:
-1. **Check the pools first** with `quota-strategy`'s `claude_usage.py`. Fable is eligible only
-   when that skill's rules would not exclude it: its scoped limit, the general weekly limit, and
-   the 5-hour window all below `quota-strategy`'s cutoffs.
-2. **Unattended or overnight runs: Opus only.** If Fable hits its cap mid-run, the run either
-   stalls or starts billing usage credits.
-3. **Known-hard one-shot problems: going straight to Fable is fine.** Two failed Opus attempts at
-   max effort can cost about as much pool as one Fable-high attempt [derived].
-4. **Escalation threshold:** escalate after **one** failed Opus attempt at max effort, as long as
-   Fable is eligible under rule 1.
+```sh
+python3 "<skill-dir>/../quota-strategy/scripts/claude_usage.py" --json
+python3 "<skill-dir>/../quota-strategy/scripts/claude_usage.py" --json --model fable
+```
 
-## Step 2b: Subscription without Fable (Pro, Team standard, Enterprise standard)
+**[policy]** Interpret the [helper](../quota-strategy/scripts/claude_usage.py)
+conservatively. Exit 0 means a reading, with a scope match if requested. Exit 1
+means no matching scope. Exit 2 means no usable reading or invalid arguments.
+A missing scope proves neither inclusion nor paid access. Check source, age,
+percentages and resets for the general week, applicable short window and any
+model scope. Read scoped percentages against their own bar. A missing expected
+bar, undated cache, blocked helper or wrong account leaves capacity unknown.
+Refresh in the UI or stop new assignments. Never work around denied access.
 
-- **[published]** Fable is not in these plans' limits. It runs on pay-as-you-go usage credits
-  from the first token (on Enterprise standard seats, only if the organization has enabled
-  them). The Free plan has no Fable at all.
+**[published]** [API limits][limits] depend on the organization, workspace and
+model group. Requests, input tokens and output tokens have separate per-minute
+limits. On a 429 respect `retry-after` when supplied.
 
-Rules:
-1. **Use Opus.** Every Opus token is inside the plan; every Fable token is extra spend.
-2. **Use Fable only with the user's approval** for that task, and then apply the API rules in
-   Step 2c to the Fable part, since credits bill at API rates.
-3. Check the general pools with `quota-strategy` before long Opus runs, as on any plan.
+For metered work, verify the authorized budget, balance, rate limits and stop
+mechanism. For unattended work require checkpoints and an enforceable boundary
+against unapproved overage, including subagents and fallbacks. If unavailable,
+recommend a supervised run or wait.
 
-## Step 2c: API and usage credits (pay per token)
+## Choose an eligible route
 
-The constraint is **dollars**. There is no 50% cap.
+**[published]** The [catalog][models] supplies the direct API IDs below.
 
-Facts:
-- **[published]** List prices are Opus $4/$20 and Fable $10/$50 per million tokens
-  (input/output).
-- **[derived]** So Fable is **2.5× per token**.
-- **[estimate]** On real tasks the gap is smaller, because Opus tends to use more tokens (it
-  overthinks). In one third-party coding test, Opus came out only **22% cheaper** overall.
-- **[estimate]** The effective cost ratio is about **1.3×–2.5×**, depending on how verbose Opus
-  gets.
+**[policy]** Choose among eligible models only. Use standard speed unless the
+user authorizes a latency premium. For scheduled work prefer Sonnet for bounded
+units and Opus for orchestration. Keep Fable out of unattended runs unless its
+role, budget and stop conditions are explicitly authorized.
 
-Rules:
-1. **Default to Opus for high-volume and repeated calls:** subagents, batch jobs, scheduled
-   reports. The per-token difference compounds.
-2. **Use Fable for single high-value calls** where a retry costs more than the 2.5× premium.
-3. **Escalation threshold:** escalate after **two** failed Opus attempts at max effort.
-4. **Cap Opus thinking budgets** on API runs. Runaway thinking is what eats Opus's price
-   advantage.
+| Task | Model | Effort | Acceptance check |
+|---|---|---|---|
+| Classification, extraction, repetitive triage | `claude-haiku-5-5` | medium, test low for volume | Schema plus labeled examples, including negatives |
+| Bounded implementation, routine subagent or repeated report | `claude-sonnet-5-6` | medium | Targeted tests and diff, or reconcile with source records |
+| Cross-module debugging, orchestration, long coding runs, unclear scope | `claude-opus-5-6` | medium | Reproducer, regression suite and review of changed behavior |
+| Difficult reasoning still failing on Opus, or demonstrated advantage on similar work | `claude-fable-5-2` | high | Independent counterexample search, reference or expert review |
 
-## Default (all modes)
+**[published]** Anthropic's [selection guide][choose] favors Opus for complex
+coding, Sonnet for bounded changes and Haiku for volume. It suggests Fable if
+higher-effort Opus evaluations fall short. In [Anthropic's FrontierCode 2.0 Main
+comparison][release] at xhigh, Opus scored 57.6% and Fable 50.2%.
 
-**Use Opus 5.5. Fable 5.1 is the exception.**
-- **[published]** Anthropic says Opus 5.5 performs at Fable 5.1's level on most work.
-- **[published]** Opus leads on agentic coding (Terminal-Bench 4.0: 66.4% vs 55.8%).
-- **[published]** Anthropic says the gap in its own use is narrower than the benchmarks suggest.
+**[estimate]** [Proje Defteri][bugs] ran a small JavaScript debugging task at
+medium effort 3 times per model. Opus and Fable each fixed all 18 bugs every time.
+Estimated mean API cost was $0.46 for Opus and $0.91 for Fable. Opus helped build the fixture.
 
-## Route to Opus 5.5
+**[estimate]** [AppMorphy][todo] ran a date-handling change twice per model at
+medium on a small Node app. Both passed 15 hidden checks. Opus averaged $0.39
+and Fable $0.84 at estimated API rates. Neither study measures subscription
+usage or predicts a long project.
 
-- **Agentic loops with a check:** tests, builds, linters, or hardware feedback the model can
-  verify against.
-- **Long unattended or overnight runs**, including multi-milestone orchestration.
-- **Subagents and delegated implementation.**
-- **Security-adjacent work:** debug protocols, fuzzing, reverse engineering, LLM harnesses.
-  Fable has extra safeguards for cybersecurity and LLM R&D that may refuse these.
-- **Anything needing fast mode.** Fast mode is supported only on Opus models.
+### Escalate on evidence
 
-## Route to Fable 5.1
+- Write down what would falsify the answer. For a race, ask for a failing
+  interleaving and test it. For a one-shot document, check claims against source
+  material and arrange review. Missing verification alone never selects Fable.
+- Fix missing inputs, broken tools, truncated output or an ambiguous check first.
+  For genuine capability failures move bounded work from Haiku to Sonnet or
+  Sonnet to Opus when eligible. Respect the sibling's rerun restrictions.
+- **[policy]** On a reproducible reasoning miss, give Opus one focused retry at
+  `xhigh` with the failing evidence if budget allows. If that already failed,
+  consider one bounded Fable `high` attempt. Skip directly to Fable only with
+  evidence from comparable work or an explicit user preference. Recheck the
+  pools and spending authority before switching. No mandatory `max` attempt.
+- If Fable is ineligible, narrow the problem or checkpoint. If its answer still
+  fails, stop and report the unresolved check. Stop on acceptance, an exhausted
+  budget, an unsafe overage or a content/safety refusal. A refusal stops the unit across all
+  models and providers. Record any actual switch, reason, payer and outcome in an existing log.
 
-- **One-shot tasks with no way to verify** the result, where it has to be right without tests.
-- **Concurrency and ordering reasoning** (locks, IRQ context, races) that Opus has already
-  looped on or returned nothing for.
-- **Deliverables that must be right the first time and concise**, such as decks or tight prose.
-- **Latency-sensitive work**, when the answer is needed fast.
+## Set effort independently of speed
 
-## Escalation rule
+**[published]** All covered models support `low`, `medium`, `high`, `xhigh` and
+`max`. [Claude Code][code] defaults all of them to `medium` absent overrides.
+The [Messages API][effort] defaults Fable to `high` and the others to `medium`.
+[Fable 5.2 in Claude apps][fable] defaults to `medium`. Check the [app picker][app]
+for the current per-model Default and selected setting.
 
-1. Start on Opus 5.5 at the effort level the task needs.
-2. Escalate to Fable 5.1 at **high** effort when either happens:
-   - Opus fails at max effort: once on a capped subscription, twice on the API (Steps 2a, 2c).
-   - Opus burns its budget without producing output.
-3. Before escalating, confirm Fable is eligible (Step 2a rule 1) or approved (Step 2b). If not,
-   stay on Opus and narrow the task instead.
-4. If Fable returns something plausible but shallow, go back to Opus and add tests.
-5. If a lab notebook or session log exists, record the switch, the reason, and the billing mode
-   in one line.
+**[published]** In [Claude Code][code], use `--model` and `--effort` for an
+explicit launch. A different-model subagent needs its own `effort` to pin the
+level. In the [API][effort] use `output_config.effort`. Thinking counts against
+`max_tokens`. Current Opus, Sonnet and Fable require adaptive thinking and
+[reject manual `budget_tokens` or disabling thinking][app].
 
-## Failure signatures
+Use `high` for deeper work where useful. Reserve `max` for measured gains.
+Allow room for the answer and bound total spend separately. Inspect the effective
+settings after any switch or fallback.
 
-| Model | Typical failure | What to do |
-|---|---|---|
-| Opus 5.5 | Overthinks, runs out of room, buries the point | Escalate to Fable, narrow the task, or cap thinking (API) |
-| Fable 5.1 | Cuts corners | Return to Opus with tests |
+**[published]** [Fast mode][speed] increases output throughput by up to 2.5×.
+It does not accelerate the first token. [Claude Code fast mode][fast] uses
+subscription usage credits even with plan capacity left. Console pays per token.
+Switching speed can rewrite cached context. [Fast list prices][prices] below
+are USD per million input / output tokens.
 
-## Comparing the two fairly
+| Surface | Fast mode |
+|---|---|
+| Native Anthropic API and subscription Claude Code | Fable 5.2 $16 / $80, Opus 5.5 $8 / $40, Opus 5 preview $10 / $50. Opus 5.6 fast is not generally available here. |
+| Google Cloud | Opus 5.6 and Fable 5.2 supported subject to client and region. Anthropic-managed Opus 5.6 is $8 / $40. Google sets Google-managed rates. |
+| Claude Code on Bedrock, Claude Platform on AWS or Foundry | No `/fast`. Direct Foundry API fast deployments have separate IDs. |
 
-- **Match effort levels.** Opus defaults to medium. Fable defaults to high in Claude Code and
-  medium on claude.ai.
-- **Use exact model IDs, not aliases.**
-  - `claude --model claude-opus-5-5`
-  - `claude --model claude-fable-5-1`
-- **Claude Code:** Opus 5.5 needs version 2.1.280 or later.
-- **Compare total cost per accepted result,** not per-token price.
+**[published]** With [fast mode enabled][fast], a new native Claude Code
+session using the Opus alias can start on Opus 5.5. Explicit Opus 5.6 can run
+at standard speed even while `/fast` shows ON.
 
-## Updating this skill when new models ship
+Check provider support, tier, organization permissions, actual model and speed.
+For live debugging consider fast only if generation dominates elapsed time.
+Never silently downgrade to get speed. Keep standard speed for unattended runs.
 
-Budget 30–45 minutes. Wait at least one week after launch, so independent reviews exist.
+## Compare cost per accepted result
 
-1. **Official facts (15 min).** Read the Anthropic launch post, the docs.claude.com model page,
-   and the support.claude.com article on plan availability. Record:
-   - API price
-   - plan treatment per seat type: included or not, any cap, any "uses limits faster" note
-   - default effort per surface
-   - the effort-picker usage multipliers
-   - special safeguards
-   - fast-mode support
-2. **Independent reviews (15 min).** Read 2–3 comparisons. Record:
-   - each model's failure signatures
-   - real-task total cost, not just per-token price
-3. **Rewrite (10 min).** Update Steps 1–2c, Default, both Route sections, and Failure
-   signatures. Re-derive every [derived] value from its inputs, and re-check each [estimate].
-4. **Bookkeeping (5 min).** Update **Last reviewed**, **Covers**, and **Sources**.
+**[published]** [Anthropic standard global API pricing][prices] in USD per million
+tokens. Each Haiku request counts cache reads and writes toward its prompt length.
+The applicable band prices the whole request.
 
-## Sources (as of 2026-10-09)
+| Model | Fresh input | Output | 5 min write | 1 h write | Cache read |
+|---|---:|---:|---:|---:|---:|
+| Opus 5.6 | $4 | $20 | $5 | $8 | $0.20 |
+| Fable 5.2 | $8 | $40 | $10 | $16 | $0.20 |
+| Sonnet 5.6 | $2 | $10 | $2.50 | $4 | $0.10 |
+| Haiku 5.5 ≤100,000 prompt tokens | $0.10 | $0.50 | $0.125 | $0.20 | $0.01 |
+| Haiku 5.5 >100,000 prompt tokens | $0.50 | $2.50 | $0.625 | $1 | $0.05 |
 
-- https://support.claude.com/en/articles/15424964-claude-fable-5-promotional (official plan
-  availability and the 50% cap)
-- https://www.notebookcheck.net/Claude-Fable-5-1-is-not-included-in-your-Pro-subscription.1385320.0.html
-- https://christopheralarcon.com/blog/claude-opus-5-5-vs-fable/ (effort-picker multipliers)
-- https://theaicareerlab.com/blog/claude-opus-5-5-vs-fable-5-1-for-professionals
-- https://thenewstack.io/claude-opus-5-5-vs-fable-5-1/ (real-task cost comparison)
+**[derived]** Fable costs 2× Opus for equal fresh input ($8 ÷ $4), output
+($40 ÷ $20) and writes ($10 ÷ $5 or $16 ÷ $8). Reads cost the same
+($0.20 each). Two identical uncached Opus attempts equal one Fable attempt
+at those matched token counts and rates, excluding other charges.
+
+**[policy]** For a cache-heavy comparison assume 1 million cached input tokens,
+100,000 fresh input tokens and 10,000 output tokens per model. Exclude cache
+creation and other charges.
+
+**[derived]** Opus costs $0.20 + 0.1 × $4 + 0.01 × $20 = $0.80.
+Fable costs $0.20 + 0.1 × $8 + 0.01 × $40 = $1.40. The ratio is
+$1.40 ÷ $0.80 = 1.75×. Use actual token counts for a real decision.
+
+**[published]** [Message Batches][prices] halve base input and output prices
+for these models and cannot use fast mode. US-only inference adds 10% to token rates.
+
+For each attempted run, multiply each non-overlapping token count in millions
+by its applicable rate, then add tool and provider charges. Include retries,
+verification and subagents. Divide total cost by accepted results. If none pass,
+report spend and failure. Compare elapsed time too. Match prompt, tools, fixture,
+effort, cache state and acceptance test before comparing models. For included
+plans track observed pool changes separately and flag concurrent usage.
+
+## Owner review
+
+**[policy]** Recheck launch facts immediately. After at least one week, compare
+2–3 independent tests on current versions. Recheck effort defaults, safeguards,
+pricing, plan changes, temporary offers and provider speed support. Recompute
+derived values and retire unsupported estimates. Check the sibling contract and
+quota rules. Update Covers, Last reviewed, route examples and sources together.
+Avoid installing a duplicate synced copy under another namespace.
+
+## Sources
+
+- [Catalog][models], [selection guide][choose], [Opus and Sonnet release][release], [Fable release][fable]
+- [Claude Code controls][code], [API effort][effort], [app settings][app], [Claude Code speed][fast], [API speed][speed]
+- [Pricing][prices], [API limits][limits], [plan login][signin], [SDK billing][sdk], [monthly API credits][monthly]
+- [Fable by seat][plans], [Ultra][ultra], [usage credits][credits], [holiday terms][holiday], [launch resets][offers]
+- Independent tests by [Proje Defteri][bugs] and [AppMorphy][todo]
+
+[models]: https://platform.claude.com/docs/en/models/overview
+[choose]: https://platform.claude.com/docs/en/about-claude/models/choosing-a-model
+[release]: https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
+[fable]: https://www.anthropic.com/claude-fable-and-mythos-5-2
+[code]: https://code.claude.com/docs/en/model-config
+[signin]: https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan
+[sdk]: https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan
+[monthly]: https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans
+[plans]: https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan
+[ultra]: https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan
+[credits]: https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans
+[holiday]: https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion
+[offers]: https://support.claude.com/en/articles/17506494-claude-fable-5-2-launch-offers
+[limits]: https://platform.claude.com/docs/en/api/rate-limits
+[effort]: https://platform.claude.com/docs/en/build-with-claude/effort
+[app]: https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings
+[fast]: https://code.claude.com/docs/en/fast-mode
+[speed]: https://platform.claude.com/docs/en/build-with-claude/fast-mode
+[prices]: https://platform.claude.com/docs/en/about-claude/pricing
+[bugs]: https://projedefteri.com/en/blog/claude-opus-5-6-vs-fable-5-2/
+[todo]: https://www.appmorphy.com/blog/opus-5-6-vs-opus-5-5-fable-5-2
